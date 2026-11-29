@@ -30,13 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
   const effectiveStatus = getProductEffectiveStatus(product);
   const isSoldOut = effectiveStatus === "soldout";
   const isComingSoon = effectiveStatus === "comingsoon";
-  const hasDiscount = Boolean(product.originalPrice && product.originalPrice > product.price);
-  const isSale = isProductInCategory(product, "promocoes") || hasDiscount;
   const isBlackFriday = isProductInCategory(product, "blackfriday");
-  const discountPercent =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : 0;
   const isWishlisted = wishlist.includes(product.id);
 
   const colors = product.colors ?? [];
@@ -67,9 +61,21 @@ export function ProductCard({ product }: { product: Product }) {
       (cheapestCord ? size.cord === cheapestCord : true),
   );
   const availableSizes = variants.filter((s) => s.stock > 0);
-  const defaultSize = availableSizes[0]?.size ?? null;
+  const defaultSize = availableSizes[0]?.size ?? variants[0]?.size ?? null;
   const activeSize = selectedSize ?? defaultSize;
   const activeVariant = variants.find((size) => size.size === activeSize);
+
+  // O preço acompanha a variante ativa (cor + tamanho). Sem isto, o cartão
+  // mostrava o mínimo global do anúncio mesmo com outro tamanho selecionado
+  // (ex.: GS a 129,99 € e Sénior a 139,99 € no mesmo modelo).
+  const displayPrice = activeVariant?.price ?? product.price;
+  const displayOriginalPrice = activeVariant ? activeVariant.compareAtPrice : product.originalPrice;
+  const discountPercent =
+    displayOriginalPrice && displayOriginalPrice > displayPrice
+      ? Math.round(((displayOriginalPrice - displayPrice) / displayOriginalPrice) * 100)
+      : 0;
+  const hasDiscount = discountPercent > 0;
+  const isSale = isProductInCategory(product, "promocoes") || hasDiscount;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -186,10 +192,10 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
 
           <div className="text-right">
-            {product.originalPrice && product.originalPrice !== product.price ? (
+            {displayOriginalPrice && displayOriginalPrice !== displayPrice ? (
               <div className="flex flex-col items-end gap-0.5">
                 <span className="text-[11px] font-medium text-muted-foreground line-through">
-                  {money(product.originalPrice)}
+                  {money(displayOriginalPrice)}
                 </span>
                 <span className="flex items-center gap-1.5">
                   {discountPercent > 0 && (
@@ -197,12 +203,12 @@ export function ProductCard({ product }: { product: Product }) {
                       -{discountPercent}%
                     </span>
                   )}
-                  <span className="text-lg font-bold text-foreground">{money(product.price)}</span>
+                  <span className="text-lg font-bold text-foreground">{money(displayPrice)}</span>
                 </span>
               </div>
             ) : (
               <span className={`font-bold text-foreground ${isSale ? "text-lg" : ""}`}>
-                {money(product.price)}
+                {money(displayPrice)}
               </span>
             )}
           </div>

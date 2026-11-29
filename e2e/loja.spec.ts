@@ -362,6 +362,35 @@ test.describe("Loja — navegação e catálogo", () => {
     }).toPass({ timeout: 30_000 });
   });
 
+  test("o preço do cartão acompanha o tamanho escolhido (GS e Sénior)", async ({ page }) => {
+    await irPara(page, "/catalogo?brand=nike");
+
+    const cartao = page.locator("article").filter({ hasText: "AIR FORCE W ROPE LACE" }).first();
+    await expect(cartao).toBeVisible();
+    await expect(cartao.getByRole("combobox", { name: "Escolher tamanho" })).toBeVisible();
+
+    const escolherTamanho = async (tamanho: string) => {
+      await expect(async () => {
+        const lista = page.getByRole("listbox");
+        if (await lista.isVisible().catch(() => false)) await page.keyboard.press("Escape");
+        await cartao.getByRole("combobox", { name: "Escolher tamanho" }).click();
+        await expect(lista).toBeVisible({ timeout: 2000 });
+        await lista.focus();
+        await lista.getByRole("option", { name: tamanho, exact: true }).click();
+        await expect(lista).toBeHidden({ timeout: 2000 });
+      }).toPass({ timeout: 30_000 });
+    };
+
+    // Sénior (42) e GS (39) têm preços diferentes no mesmo anúncio.
+    await escolherTamanho("42");
+    await expect(cartao).toContainText("139,99 €");
+    await expect(cartao).not.toContainText("129,99 €");
+
+    await escolherTamanho("39");
+    await expect(cartao).toContainText("129,99 €");
+    await expect(cartao).not.toContainText("139,99 €");
+  });
+
   test("a página de produto mostra tamanhos, preço e permite escolher", async ({ page }) => {
     await limparEstado(page);
     await abrirProduto(page);
