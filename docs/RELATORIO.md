@@ -45,7 +45,7 @@ Estado final: **site limpo, funcional e seguro para operação real**. Pendem ap
 | AIR FORCE FLORA W/ ROPE LACE | Nike | 179,99 € | 45/45 | `air-force-floral-w-rope-laces` |
 | AIR FORCE ROPE LACE W LANVIN | Nike | 179,99 € | 30/30 | `air-force-with-rope-laces` |
 | AIR FORCE SHINE | Nike | 179,99 € | 15/15 | `air-force-shine` |
-| AIR FORCE W ROPE LACE | Nike | 139,99 € | 58/58 | `nike-air-force-chapa-dourada` |
+| AIR FORCE W/ ROPE LACES | Nike | 139,99 € | 58/58 | `nike-air-force-chapa-dourada` |
 | AIR FORCE W ROPE LACE OFFWHITE | Nike | 149,99 € | 13/13 | `air-force-w-rope-lace-offwhite` |
 | AIR FORCE W/ PEARL DIAMONDS | Nike | 189,99 € | 15/15 | `air-force-w-pearl-diamonds` |
 | NEW BALANCE 530 | New Balance | 29,99 € | 2/2 | `new-balance-530` |

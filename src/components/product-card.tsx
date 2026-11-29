@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/select";
 import { tr } from "@/lib/i18n";
 import { imagemDaCor } from "@/lib/imagem-produto";
+import { temOfertaLimitada } from "@/lib/ofertas";
+import { OfertaLimitadaTag } from "@/components/oferta-limitada-tag";
 
 export function ProductCard({ product }: { product: Product }) {
   const { language, addToCart, wishlist, toggleWishlist } = useShop();
@@ -174,6 +176,12 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="absolute bottom-2.5 right-2.5 grid size-8 place-items-center bg-background text-foreground opacity-0 transition group-hover:opacity-100">
               <ArrowUpRight className="size-4" />
             </span>
+
+            {temOfertaLimitada(product) && !isSoldOut && (
+              <div className="absolute bottom-2.5 left-2.5 z-10">
+                <OfertaLimitadaTag language={language} />
+              </div>
+            )}
           </div>
         </Link>
 

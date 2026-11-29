@@ -30,6 +30,8 @@ import {
   variantesPorCor,
 } from "@/lib/variantes";
 import { tr } from "@/lib/i18n";
+import { temOfertaLimitada } from "@/lib/ofertas";
+import { OfertaLimitadaTag } from "@/components/oferta-limitada-tag";
 import {
   CORDAS,
   CORES_AIR_FORCE,
@@ -321,6 +323,11 @@ function ProductDetail() {
           <h1 className="mt-4 font-display text-6xl uppercase leading-none md:text-7xl">
             {p.name}
           </h1>
+          {temOfertaLimitada(p) && !isSoldOut && (
+            <div className="mt-4">
+              <OfertaLimitadaTag language={s.language} />
+            </div>
+          )}
           <div className="flex items-end gap-3 mt-5">
             <div className="flex flex-col gap-0.5">
               {compareAtPrice && (

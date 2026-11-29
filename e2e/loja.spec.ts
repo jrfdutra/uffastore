@@ -365,9 +365,18 @@ test.describe("Loja — navegação e catálogo", () => {
   test("o preço do cartão acompanha o tamanho escolhido (GS e Sénior)", async ({ page }) => {
     await irPara(page, "/catalogo?brand=nike");
 
-    const cartao = page.locator("article").filter({ hasText: "AIR FORCE W ROPE LACE" }).first();
+    const cartao = page.locator("article").filter({ hasText: "AIR FORCE W/ ROPE LACES" }).first();
     await expect(cartao).toBeVisible();
     await expect(cartao.getByRole("combobox", { name: "Escolher tamanho" })).toBeVisible();
+    await expect(cartao).toContainText("OFERTA");
+    await expect(cartao).toContainText("LIMITADO AO STOCK EXISTENTE");
+
+    const etiqueta = cartao.getByText("OFERTA", { exact: true }).locator("..");
+    await expect(etiqueta).toHaveCSS("background-color", "oklch(0.718 0.202 349.761)");
+    await expect(etiqueta).toHaveCSS("color", "rgb(0, 0, 0)");
+
+    const outroCartao = page.locator("article").filter({ hasText: "NIKE DUNK LOW" }).first();
+    await expect(outroCartao).not.toContainText("LIMITADO AO STOCK EXISTENTE");
 
     const escolherTamanho = async (tamanho: string) => {
       await expect(async () => {
@@ -398,6 +407,8 @@ test.describe("Loja — navegação e catálogo", () => {
     await expect(
       page.getByRole("button", { name: /Adicionar ao carrinho|Seleciona um tamanho/ }),
     ).toBeVisible();
+    await expect(page.getByText("OFERTA", { exact: true })).toBeVisible();
+    await expect(page.getByText("LIMITADO AO STOCK EXISTENTE", { exact: true })).toBeVisible();
   });
 
   test("produto inexistente não rebenta a aplicação", async ({ page }) => {
