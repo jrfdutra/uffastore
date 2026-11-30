@@ -43,6 +43,7 @@
   --color-footer-border: var(--footer-border);
   --color-promo: var(--promo);
   --color-promo-foreground: var(--promo-foreground);
+  --color-oferta: var(--oferta);
 }
 
 :root {
@@ -54,6 +55,8 @@
   --brand-soft: oklch(0.94 0.028 2);
   --promo: oklch(0.42 0.15 18);
   --promo-foreground: oklch(0.98 0 0);
+  /* Rosa da oferta: mais escuro que a marca, mas na mesma família do logótipo. */
+  --oferta: oklch(0.64 0.12 2);
   --background: oklch(0.975 0.008 40);
   --foreground: oklch(0.16 0.008 350);
   --card: oklch(1 0 0);
@@ -96,6 +99,7 @@
   --brand-soft: oklch(0.26 0.035 2);
   --promo: oklch(0.52 0.16 18);
   --promo-foreground: oklch(0.98 0 0);
+  --oferta: oklch(0.64 0.12 2);
   --background: oklch(0.14 0.012 352);
   --foreground: oklch(0.96 0.008 40);
   --card: oklch(0.18 0.014 352);

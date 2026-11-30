@@ -372,8 +372,15 @@ test.describe("Loja — navegação e catálogo", () => {
     await expect(cartao).toContainText("LIMITADO AO STOCK EXISTENTE");
 
     const etiqueta = cartao.getByText("OFERTA", { exact: true }).locator("..");
-    await expect(etiqueta).toHaveCSS("background-color", "oklch(0.718 0.202 349.761)");
+    await expect(etiqueta).toHaveCSS("background-color", "oklch(0.64 0.12 2)");
     await expect(etiqueta).toHaveCSS("color", "rgb(0, 0, 0)");
+
+    const blackFriday = cartao.getByText("BLACK FRIDAY", { exact: true });
+    const [bfBox, ofertaBox] = await Promise.all([
+      blackFriday.boundingBox(),
+      etiqueta.boundingBox(),
+    ]);
+    expect(ofertaBox!.y).toBeGreaterThanOrEqual(bfBox!.y + bfBox!.height - 1);
 
     const outroCartao = page.locator("article").filter({ hasText: "NIKE DUNK LOW" }).first();
     await expect(outroCartao).not.toContainText("LIMITADO AO STOCK EXISTENTE");

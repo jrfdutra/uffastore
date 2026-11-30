@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { tr } from "@/lib/i18n";
 import { imagemDaCor } from "@/lib/imagem-produto";
 import { temOfertaLimitada } from "@/lib/ofertas";
@@ -33,6 +34,15 @@ export function ProductCard({ product }: { product: Product }) {
   const isSoldOut = effectiveStatus === "soldout";
   const isComingSoon = effectiveStatus === "comingsoon";
   const isBlackFriday = isProductInCategory(product, "blackfriday");
+  const isOfertaLimitada = temOfertaLimitada(product) && !isSoldOut;
+  const mostraBlackFriday = isBlackFriday && !isSoldOut;
+  const temBarraTopo = mostraBlackFriday || isOfertaLimitada;
+  // A etiqueta de oferta fica logo abaixo da barra de Black Friday; os selos
+  // e o favorito descem para não tapar nenhuma das duas barras.
+  const posicaoSelos =
+    mostraBlackFriday && isOfertaLimitada ? "top-[68px]" : temBarraTopo ? "top-10" : "top-2.5";
+  const posicaoFavorito =
+    mostraBlackFriday && isOfertaLimitada ? "top-[72px]" : temBarraTopo ? "top-11" : "top-2.5";
   const isWishlisted = wishlist.includes(product.id);
 
   const colors = product.colors ?? [];
@@ -111,18 +121,27 @@ export function ProductCard({ product }: { product: Product }) {
               }`}
             />
 
-            {isBlackFriday && !isSoldOut && (
-              <div className="absolute inset-x-0 top-0 z-10">
-                <span className="block w-full border border-white/25 bg-black px-3 py-1 text-center font-display text-xs uppercase tracking-widest font-black text-white shadow-md sm:text-sm">
-                  {tr(language, "BLACK FRIDAY", "BLACK FRIDAY", "BLACK FRIDAY")}
-                </span>
+            {temBarraTopo && (
+              <div className="absolute inset-x-0 top-0 z-10 flex flex-col">
+                {mostraBlackFriday && (
+                  <span className="block w-full border border-white/25 bg-black px-3 py-1 text-center font-display text-xs uppercase tracking-widest font-black text-white shadow-md sm:text-sm">
+                    {tr(language, "BLACK FRIDAY", "BLACK FRIDAY", "BLACK FRIDAY")}
+                  </span>
+                )}
+                {isOfertaLimitada && (
+                  <OfertaLimitadaTag
+                    language={language}
+                    className="w-full flex-row justify-center gap-x-2 rounded-none border-x-0 border-t-0 px-2 py-1 shadow-none"
+                  />
+                )}
               </div>
             )}
 
             <div
-              className={`absolute left-2.5 z-10 flex flex-col gap-1.5 items-start ${
-                isBlackFriday && !isSoldOut ? "top-10" : "top-2.5"
-              }`}
+              className={cn(
+                "absolute left-2.5 z-10 flex flex-col items-start gap-1.5",
+                posicaoSelos,
+              )}
             >
               {isSale && !isSoldOut && (
                 <span className="bg-promo text-promo-foreground border-2 border-promo rounded-[4px] px-3 py-1 font-display text-xs sm:text-sm uppercase tracking-widest font-black shadow-md">
@@ -156,9 +175,10 @@ export function ProductCard({ product }: { product: Product }) {
                 e.stopPropagation();
                 toggleWishlist(product.id);
               }}
-              className={`absolute right-2.5 z-20 grid size-10 place-items-center bg-background/85 backdrop-blur-sm text-foreground transition hover:bg-background hover:scale-110 active:scale-95 shadow-sm ${
-                isBlackFriday && !isSoldOut ? "top-11" : "top-2.5"
-              }`}
+              className={cn(
+                "absolute right-2.5 z-20 grid size-10 place-items-center bg-background/85 backdrop-blur-sm text-foreground shadow-sm transition hover:scale-110 hover:bg-background active:scale-95",
+                posicaoFavorito,
+              )}
               aria-label={tr(
                 language,
                 "Adicionar aos favoritos",
@@ -176,12 +196,6 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="absolute bottom-2.5 right-2.5 grid size-8 place-items-center bg-background text-foreground opacity-0 transition group-hover:opacity-100">
               <ArrowUpRight className="size-4" />
             </span>
-
-            {temOfertaLimitada(product) && !isSoldOut && (
-              <div className="absolute bottom-2.5 left-2.5 z-10">
-                <OfertaLimitadaTag language={language} />
-              </div>
-            )}
           </div>
         </Link>
 

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { tr } from "@/lib/i18n";
 import type { Language } from "@/lib/shop-data";
 
@@ -14,7 +15,10 @@ export function OfertaLimitadaTag({
 }) {
   return (
     <span
-      className={`inline-flex flex-col items-center border border-black/15 bg-pink-400 px-2.5 py-1 text-center text-black shadow-md ${className ?? ""}`}
+      className={cn(
+        "inline-flex flex-col items-center border border-black/15 bg-oferta px-2.5 py-1 text-center text-black shadow-md",
+        className,
+      )}
     >
       <span className="font-display text-[11px] font-black uppercase leading-none tracking-widest">
         {tr(language, "OFERTA", "OFFER", "OFERTA")}
