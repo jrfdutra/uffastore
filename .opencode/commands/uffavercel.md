@@ -19,7 +19,7 @@ Ao receber `uffavercel`, executar automaticamente as fases abaixo, sem pedir par
      com as rotas da aplicação. Um segundo `npx nitro build` na Vercel deteta
      `VERCEL=1`, reconstrói `.vercel/output` do zero **sem** as rotas e a função
      `__server` passa a devolver `{"error":true,"status":404,"message":"Cannot find
-     any route matching [GET] ..."}`. O build fica verde e o site quebrado.
+any route matching [GET] ..."}`. O build fica verde e o site quebrado.
 
 2. **Preset Nitro:** `vite.config.ts` deve manter `nitro: { preset: "vercel" }`
    (determinístico). Não adicionar plugins manualmente (a config base já os inclui).

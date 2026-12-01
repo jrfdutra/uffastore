@@ -3,6 +3,7 @@
 Este procedimento automatiza a auditoria, correção, proteção, deploy e limpeza da UFFA Store.
 
 ## Protocolo de Execução
+
 Ao receber o comando `uffafinal`, o agente deve:
 
 1. **Diagnóstico (Leitura apenas):**
@@ -21,6 +22,7 @@ Ao receber o comando `uffafinal`, o agente deve:
    - Limpar arquivos temporários, branches mergeadas, cache.
 
 ## Regras
+
 - SEMPRE pedir autorização para operações destrutivas.
 - NÃO expor segredos.
 - OBRIGATÓRIO: Relatório no final de cada fase.

@@ -105,12 +105,12 @@ reenvios ou correções; exige o `TRACKING_ADMIN_TOKEN`.
 O domínio `uffastore.pt` já foi criado na Resend (23/11/2026). No gestor de DNS
 do domínio, adicionar exactamente estes quatro registos:
 
-| Tipo  | Nome                 | Valor                                            |
-| ----- | -------------------- | ------------------------------------------------ |
-| TXT   | `resend._domainkey`  | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC6K04bUw+QuOcyKXyzHeucx+cNLplN6vR5wQ6LtjHZJA/gQNt6iUjSsTahSCnuWTwljLZzcjGQ6osiZU22JmZJS2IDXv7FgqZnh3L9IU7AnIAazeErH85y3m7fr3/NoaCvEz/w4ordLRZwU557siTrGZ05V4fdfo6sxqxhy6dCMQIDAQAB` |
-| MX    | `send`               | `feedback-smtp.eu-west-1.amazonses.com`          |
-| TXT   | `send`               | `v=spf1 include:amazonses.com ~all`              |
-| CNAME | `rsend`              | `send.forge.rmta.net`                            |
+| Tipo  | Nome                | Valor                                                                                                                                                                                                                        |
+| ----- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TXT   | `resend._domainkey` | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC6K04bUw+QuOcyKXyzHeucx+cNLplN6vR5wQ6LtjHZJA/gQNt6iUjSsTahSCnuWTwljLZzcjGQ6osiZU22JmZJS2IDXv7FgqZnh3L9IU7AnIAazeErH85y3m7fr3/NoaCvEz/w4ordLRZwU557siTrGZ05V4fdfo6sxqxhy6dCMQIDAQAB` |
+| MX    | `send`              | `feedback-smtp.eu-west-1.amazonses.com`                                                                                                                                                                                      |
+| TXT   | `send`              | `v=spf1 include:amazonses.com ~all`                                                                                                                                                                                          |
+| CNAME | `rsend`             | `send.forge.rmta.net`                                                                                                                                                                                                        |
 
 Depois carregar em **Verify** em [resend.com/domains](https://resend.com/domains)
 e esperar pelo estado **Verified**. Só então trocar `RESEND_FROM` para

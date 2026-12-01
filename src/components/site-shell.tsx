@@ -1,3 +1,4 @@
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Menu,
