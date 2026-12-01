@@ -305,7 +305,7 @@ function ProductDetail() {
             <div className="flex items-center gap-2">
               {isProductInCategory(p, "blackfriday") && !isSoldOut && (
                 <span className="border border-white/25 bg-black px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-white shadow-sm">
-                  {tr(s.language, "BLACK FRIDAY", "BLACK FRIDAY", "BLACK FRIDAY")}
+                  {tr(s.language, "BLACK MONTH", "BLACK MONTH", "BLACK MONTH")}
                 </span>
               )}
             </div>

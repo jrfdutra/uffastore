@@ -362,12 +362,14 @@ test.describe("Loja — navegação e catálogo", () => {
     }).toPass({ timeout: 30_000 });
   });
 
-  test("o preço do cartão acompanha o tamanho escolhido (GS e Sénior)", async ({ page }) => {
+  test("o cartão de catálogo exibe etiqueta de oferta, preço e botão Ver detalhes", async ({
+    page,
+  }) => {
     await irPara(page, "/catalogo?brand=nike");
 
     const cartao = page.locator("article").filter({ hasText: "AIR FORCE W/ ROPE LACES" }).first();
     await expect(cartao).toBeVisible();
-    await expect(cartao.getByRole("combobox", { name: "Escolher tamanho" })).toBeVisible();
+    await expect(cartao.getByRole("link", { name: /Ver detalhes/i })).toBeVisible();
     await expect(cartao).toContainText("OFERTA");
     await expect(cartao).toContainText("LIMITADO AO STOCK EXISTENTE");
 
@@ -375,7 +377,7 @@ test.describe("Loja — navegação e catálogo", () => {
     await expect(etiqueta).toHaveCSS("background-color", "oklch(0.64 0.12 2)");
     await expect(etiqueta).toHaveCSS("color", "rgb(0, 0, 0)");
 
-    const blackFriday = cartao.getByText("BLACK FRIDAY", { exact: true });
+    const blackFriday = cartao.getByText("BLACK MONTH", { exact: true });
     const [bfBox, ofertaBox] = await Promise.all([
       blackFriday.boundingBox(),
       etiqueta.boundingBox(),
@@ -384,27 +386,6 @@ test.describe("Loja — navegação e catálogo", () => {
 
     const outroCartao = page.locator("article").filter({ hasText: "NIKE DUNK LOW" }).first();
     await expect(outroCartao).not.toContainText("LIMITADO AO STOCK EXISTENTE");
-
-    const escolherTamanho = async (tamanho: string) => {
-      await expect(async () => {
-        const lista = page.getByRole("listbox");
-        if (await lista.isVisible().catch(() => false)) await page.keyboard.press("Escape");
-        await cartao.getByRole("combobox", { name: "Escolher tamanho" }).click();
-        await expect(lista).toBeVisible({ timeout: 2000 });
-        await lista.focus();
-        await lista.getByRole("option", { name: tamanho, exact: true }).click();
-        await expect(lista).toBeHidden({ timeout: 2000 });
-      }).toPass({ timeout: 30_000 });
-    };
-
-    // Sénior (42) e GS (39) têm preços diferentes no mesmo anúncio.
-    await escolherTamanho("42");
-    await expect(cartao).toContainText("139,99 €");
-    await expect(cartao).not.toContainText("129,99 €");
-
-    await escolherTamanho("39");
-    await expect(cartao).toContainText("129,99 €");
-    await expect(cartao).not.toContainText("139,99 €");
   });
 
   test("a página de produto mostra tamanhos, preço e permite escolher", async ({ page }) => {
