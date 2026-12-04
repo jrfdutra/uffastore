@@ -1,13 +1,13 @@
 # Relatório final — Uffa Store
 
-Data: 28 de novembro de 2026  
+Data: 4 de dezembro de 2026<br>
 Site: https://www.uffastore.pt · Repositório: `main`
 
 ## 1. Resumo executivo
 
 A loja foi auditada de ponta a ponta: código, rotas, integrações, dados da Shopify, formulários, SEO, segurança e artefactos de entrega. Foram removidos os sinais de demonstração visíveis ao público, os descontos simulados no cliente e o catálogo fictício. O catálogo passa a ser integralmente gerido na Shopify; o site-local deixou de inventar produtos, preços ou stock.
 
-Estado final: **site limpo, funcional e seguro para operação real**. Pendem apenas dois dados legais que só o titular pode fornecer (NIF e telefone), já sinalizados no relatório.
+Estado final: **site limpo, funcional e seguro para operação real**. A validação automática está toda verde (lint, tipos, 174 testes unitários e 43 testes E2E). Continuam pendentes decisões do titular — dados legais (NIF e telefone), data da campanha na capa e o preço anómalo de um produto na Shopify — descritas na secção 7.
 
 ## 2. Correções aplicadas
 
@@ -22,6 +22,11 @@ Estado final: **site limpo, funcional e seguro para operação real**. Pendem ap
 | Logs                  | E-mails de clientes em `console.log`                          | Removidos; apenas número da encomenda e motivo              |
 | Textos de erro        | 404 e erro geral em inglês                                    | Traduzidos para português                                   |
 | Dependências          | Vite 8.1.5 e Zod 3 com avisos de segurança                    | Vite 8.4.0, Zod 4.6.7, `npm audit` limpo                    |
+| Cabeçalhos / CSP      | CSP mínima, sem allowlist de fontes, imagens e API            | CSP completa com allowlist de Google Fonts, `cdn.shopify.com` e Storefront API |
+| Endpoints com token   | `/api/nps` e `/api/orders/tracking` sem limite de pedidos     | Limite por IP (20/min e 10/min) contra força-bruta e abuso  |
+| Origem dos pedidos    | Aceitava origem ausente e subdomínios forjados do Host        | Allowlist fixa; origem ausente/externa é rejeitada          |
+| Confirmação de compra | Nome e e-mail no `localStorage` sem prazo                     | Registo expira ao fim de 7 dias e é rejeitado se corrompido |
+| Termos                | Sem direito de livre resolução                                | Secção de 14 dias (direito de desistência) acrescentada     |
 | Configuração          | Wrapper Lovable no Vite                                       | Configuração explícita do projeto                           |
 | Produto TESTE         | Visível no catálogo a 0,50 €                                  | Arquivado como rascunho na Shopify                          |
 | Repositório           | Backups de 115 MB, pastas antigas, dry-runs e scripts one-off | Artefactos obsoletos removidos                              |
@@ -83,6 +88,10 @@ Estado final: **site limpo, funcional e seguro para operação real**. Pendem ap
 - Webhooks Shopify com verificação HMAC, deduplicação e validação de loja/tópico.
 - Links mágicos assinados, com validade configurável; tokens não aparecem em URL pública.
 - Endpoints de contacto, pedido de produto e newsletter validam corpo, tipos, tamanhos, Origem/Referer e limite por IP.
+- `/api/nps` e `/api/orders/tracking` têm limite por IP, além da validação de token/segredo.
+- A allowlist de origem é fixa (domínio canónico e `localhost` apenas em pedidos locais); não deriva do Host do pedido.
+- Cabeçalhos de segurança completos em `vercel.json`, incluindo CSP com `default-src 'self'`.
+- Logs não contêm dados pessoais; a confirmação de compra no browser expira ao fim de 7 dias.
 - Nenhum token Admin da Shopify está versionado; todos os segredos vêm de `.env`.
 - `npm audit`: 0 vulnerabilidades.
 
@@ -90,15 +99,19 @@ Estado final: **site limpo, funcional e seguro para operação real**. Pendem ap
 
 - `npm run typecheck`: OK.
 - `npm run lint`: OK, sem avisos.
-- `npm test`: 163/163 testes passam.
+- `npm test`: 174/174 testes passam.
 - `npm run build`: OK (Vercel/Nitro).
+- `npm run test:e2e`: 43/43 testes passam (desktop + mobile, contra o build de produção).
 - Produção: `https://www.uffastore.pt/` e `/catalogo` com HTTP 200.
 
 ## 7. Pendências
 
-1. **NIF e telefone de atendimento** — manter marcadores «A preencher» em `src/lib/legal.ts` até o titular fornecer os dados.
-2. Caixa de e-mail confirmada: `atendimento@uffastore.pt`.
-3. Conferir no Shopify os códigos de desconto que se pretende manter ativos; o site já não cria descontos fictícios.
+1. **NIF e telefone de atendimento** — preencher `company.nif` e `company.phone` em `src/lib/legal.ts`. Até lá, os campos ficam ocultos nas páginas legais (`isProvided`), mas a loja deve exibir os dados reais antes de comunicar em grande escala.
+2. **Capa da campanha** — resolvida: a data «CAMPANHA ATÉ 27/11» foi substituída por «UM MÊS INTEIRO DE DESCONTOS, PARA QUEM PISA FORTE NO ESTILO.» nas versões desktop e mobile (`public/capas/uffa-black-month*.webp`).
+3. **Preço do NIKE JORDAN 1º PAR DA LOJA** — variante 41 com preço 699,99 € e preço comparado 164,99 €. Corrigir na Shopify; o site limita-se a apresentar os valores recebidos.
+4. Conferir no Shopify os códigos de desconto que se pretende manter ativos; o site já não cria descontos fictícios.
+5. **Carrossel Instagram (250,00 €)** — validar a claim «sem mensalidades» e o âmbito do pacote antes de publicar; os diapositivos estão em `instagram/` (1080×1350, 2x).
+6. **Publicação** — as alterações estão no working tree, ainda não committed/pushed. O deploy em produção continua com a versão anterior («Black Friday»).
 
 ## 8. Ficheiros de entrega
 

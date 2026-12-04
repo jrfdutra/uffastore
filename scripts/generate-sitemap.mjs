@@ -1,7 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const res = await fetch("https://www.uffastore.pt/catalogo");
+const base = (process.argv[2] ?? "https://www.uffastore.pt").replace(/\/+$/, "");
+const res = await fetch(`${base}/catalogo`);
 const html = await res.text();
 const productPaths = [
   ...new Set([...html.matchAll(/href="(\/produto\/[^"]+)"/g)].map((m) => m[1])),
@@ -38,4 +39,6 @@ ${entries
 `;
 
 await writeFile(resolve(import.meta.dirname, "../public/sitemap.xml"), xml, "utf8");
-console.log(`Sitemap atualizado: ${entries.length} URLs (${productPaths.length} produtos)`);
+console.log(
+  `Sitemap atualizado: ${entries.length} URLs (${productPaths.length} produtos) — fonte ${base}`,
+);

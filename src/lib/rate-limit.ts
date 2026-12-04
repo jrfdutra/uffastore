@@ -34,32 +34,48 @@ export class RateLimiter {
   }
 }
 
-/** IP do cliente, confiando apenas nos cabeçalhos definidos pela plataforma. */
+/**
+ * IP do cliente, confiando apenas nos cabeçalhos definidos pela plataforma.
+ * Usa a última entrada de `x-forwarded-for` (a mais próxima do nosso proxy):
+ * as anteriores podem ser escritas pelo próprio cliente e serviriam para
+ * contornar o limite de pedidos.
+ */
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim().slice(0, 64) || "unknown";
+  if (forwarded) {
+    const parts = forwarded.split(",");
+    const last = parts[parts.length - 1]?.trim().slice(0, 64);
+    if (last) return last;
+  }
   return request.headers.get("x-real-ip")?.trim().slice(0, 64) || "unknown";
 }
 
+const CANONICAL_HOSTS = new Set(["uffastore.pt", "www.uffastore.pt"]);
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 /**
- * Bloqueia pedidos com Origin/Referer de outro site. Cabeçalhos ausentes são
- * aceites: alguns browsers/privacidade não os enviam em pedidos legítimos.
+ * Bloqueia pedidos com Origin/Referer de outro site.
+ *
+ * A allowlist é fixa (nunca derivada do Host do pedido, que pode ser forjado)
+ * e o `localhost` só é aceite quando o próprio pedido é local. `*.vercel.app`
+ * só é aceite quando o pedido veio desse mesmo deployment de pré-visualização.
  */
 export function hasAllowedOrigin(request: Request): boolean {
   const raw = request.headers.get("origin") ?? request.headers.get("referer");
-  if (!raw) return true;
+  // Pedidos mutáveis feitos por browsers enviam sempre Origin; sem ele, não
+  // há forma fiável de confirmar a origem.
+  if (!raw) return false;
 
   try {
     const origin = new URL(raw).hostname.toLowerCase();
     const expected = new URL(request.url).hostname.toLowerCase();
-    if (origin === expected) return true;
-    return (
-      origin.endsWith(`.${expected}`) ||
-      origin === "uffastore.pt" ||
-      origin === "www.uffastore.pt" ||
-      origin === "localhost" ||
-      origin === "127.0.0.1"
-    );
+
+    if (CANONICAL_HOSTS.has(origin)) return true;
+    // Em desenvolvimento/testes, só um pedido local com origem local é aceite.
+    if (LOCAL_HOSTS.has(expected) && LOCAL_HOSTS.has(origin)) {
+      return true;
+    }
+    return expected.endsWith(".vercel.app") && origin === expected;
   } catch {
     return false;
   }

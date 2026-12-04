@@ -93,6 +93,7 @@
   --footer-border: oklch(0.27 0.025 355);
 }
 .dark {
+  color-scheme: dark;
   --brand: oklch(0.78 0.079 1.9);
   --brand-foreground: oklch(0.15 0.012 350);
   --brand-strong: oklch(0.331 0.048 1.6);

@@ -1,0 +1,25 @@
+UFFA — Carrossel Instagram "E-commerce 250€"
+
+FICHEIROS
+- slide-1.png ... slide-5.png  → 1080x1350 px (2x), prontos a publicar
+- carrossel.html              → fonte do design (edita textos e volta a correr)
+- render.mjs                  → gera os PNG a partir do HTML
+  (comando: node instagram/render.mjs)
+
+LEGENDA SUGERIDA
+------------------------------------------------------------
+Estás a pensar em montar a tua loja online? 💻
+
+A maioria dos negócios perde vendas todos os dias por um site lento, confuso no telemóvel e com um checkout difícil.
+
+Nós criamos a tua loja profissional, rápida e pronta a vender — do design ao checkout.
+
+E o melhor? Por apenas 250,00€ tens o teu e-commerce completo, sem mensalidades surpresa.
+
+Envia-nos uma DM com a palavra "LOJA" e recebes o plano completo do teu projeto. 🚀
+
+#ecommerce #lojaonline #marketingdigital #desenvolvimentoweb #negociodigital #webdesign #empreendedorismo
+------------------------------------------------------------
+
+HASHTAGS (alternativa curta)
+#ecommerce #lojaonline #webdesign #marketingdigital #uffa

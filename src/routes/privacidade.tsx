@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/legal-page";
-import { company, legalLastUpdated } from "@/lib/legal";
+import { company, isProvided, legalLastUpdated } from "@/lib/legal";
 
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
@@ -31,7 +31,8 @@ function PrivacyPage() {
             <>
               <p>
                 O responsável pelo tratamento é <strong>{company.legalName}</strong>, com sede em{" "}
-                {company.address}, NIF {company.nif}.
+                {company.address}
+                {isProvided(company.nif) ? `, NIF ${company.nif}` : ""}.
               </p>
               <p>
                 Para qualquer questão de privacidade, contacta{" "}
@@ -92,9 +93,11 @@ function PrivacyPage() {
           body: (
             <p>
               O site utiliza armazenamento local do navegador para guardar preferências (idioma,
-              tema), carrinho, favoritos e sessão do portal de encomendas. Estes dados ficam no teu
-              dispositivo e podem ser apagados nas definições do navegador. Não usamos cookies de
-              publicidade nem píxeis de redes sociais.
+              tema), carrinho, favoritos, sessão do portal de encomendas e, após o checkout, um
+              resumo da compra (nome, e-mail, artigos e valores) para mostrar a página de
+              confirmação. Esse resumo é apagado automaticamente ao fim de 7 dias. Estes dados ficam
+              no teu dispositivo e podem ser apagados a qualquer momento nas definições do
+              navegador. Não usamos cookies de publicidade nem píxeis de redes sociais.
             </p>
           ),
         },

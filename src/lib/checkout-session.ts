@@ -38,6 +38,13 @@ export type PendingCheckout = {
 
 const PENDING_KEY = "uffa-pending-checkout-v1";
 
+/**
+ * A confirmação guarda nome e e-mail do cliente no browser. Não deve ficar
+ * indefinidamente: passada uma semana (ou se o registo estiver corrompido),
+ * os dados são apagados na próxima visita.
+ */
+const PENDING_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
 function isItem(value: unknown): value is PendingCheckoutItem {
   if (!value || typeof value !== "object") return false;
   const item = value as Partial<PendingCheckoutItem>;
@@ -63,7 +70,11 @@ function isPending(value: unknown): value is PendingCheckout {
   const pending = value as Partial<PendingCheckout>;
   return (
     typeof pending.at === "string" &&
+    typeof pending.customerName === "string" &&
+    typeof pending.email === "string" &&
+    typeof pending.deliveryKey === "string" &&
     typeof pending.deliveryLabel === "string" &&
+    (pending.coupon === undefined || typeof pending.coupon === "string") &&
     (pending.pickupLocation === undefined || typeof pending.pickupLocation === "string") &&
     typeof pending.subtotal === "number" &&
     typeof pending.shipping === "number" &&
@@ -83,6 +94,12 @@ export function readPendingCheckout(): PendingCheckout | null {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (isPending(parsed)) {
+      const savedAt = Date.parse(parsed.at);
+      // Registo antigo, de outra sessão ou com data inválida: não mostrar.
+      if (!Number.isFinite(savedAt) || Date.now() - savedAt > PENDING_TTL_MS) {
+        removeStorage("local", PENDING_KEY);
+        return null;
+      }
       // Um valor antigo ou manipulado no localStorage não deve aparecer como
       // "local de recolha" na confirmação; os locais válidos são só os três.
       if (parsed.pickupLocation !== undefined && !isPickupLocation(parsed.pickupLocation)) {

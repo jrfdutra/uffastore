@@ -17,4 +17,14 @@ export const company = {
   credit: "OrbitDev",
 } as const;
 
-export const legalLastUpdated = "11 de novembro de 2026";
+export const legalLastUpdated = "4 de dezembro de 2026";
+
+/**
+ * Os campos legais ainda não fornecidos pelo titular estão marcados como
+ * "A preencher". Nunca devem ser publicados tal e qual: este helper permite
+ * esconder o campo até existir um valor real.
+ */
+export function isProvided(value: string): boolean {
+  const clean = value.trim().toLowerCase();
+  return clean.length > 0 && clean !== "a preencher";
+}

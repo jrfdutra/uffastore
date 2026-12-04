@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/legal-page";
-import { company, legalLastUpdated } from "@/lib/legal";
+import { company, isProvided, legalLastUpdated } from "@/lib/legal";
 
 export const Route = createFileRoute("/termos")({
   head: () => ({
@@ -31,11 +31,12 @@ function TermsPage() {
           body: (
             <p>
               O site é explorado por <strong>{company.legalName}</strong>, com sede em{" "}
-              {company.address}. Contacto:{" "}
+              {company.address}
+              {isProvided(company.nif) ? `, NIF ${company.nif}` : ""}. Contacto:{" "}
               <a className="text-primary underline" href={`mailto:${company.email}`}>
                 {company.email}
               </a>
-              .
+              {isProvided(company.phone) ? ` · ${company.phone}` : ""}.
             </p>
           ),
         },
@@ -84,7 +85,25 @@ function TermsPage() {
           ),
         },
         {
-          heading: "6. Responsabilidade",
+          heading: "6. Direito de livre resolução",
+          body: (
+            <p>
+              Sendo uma compra à distância, tens direito a desistir do contrato no prazo de 14 dias
+              a contar da receção do produto, sem indicar motivo. Para exercer esse direito,
+              contacta-nos por e-mail para{" "}
+              <a className="text-primary underline" href={`mailto:${company.email}`}>
+                {company.email}
+              </a>
+              . Devolve o par nas mesmas condições em que o recebeste. O reembolso é feito no prazo
+              máximo de 14 dias após a receção da devolução. Este direito não se aplica a produtos
+              personalizados ou feitos por encomenda, nem a bens selados que tenham sido abertos
+              depois da entrega, quando não sejam adequados a devolução por razões de saúde ou
+              higiene.
+            </p>
+          ),
+        },
+        {
+          heading: "7. Responsabilidade",
           body: (
             <p>
               A Uffa Store não é responsável por atrasos causados por transportadoras, casos de
@@ -94,7 +113,7 @@ function TermsPage() {
           ),
         },
         {
-          heading: "7. Propriedade intelectual",
+          heading: "8. Propriedade intelectual",
           body: (
             <p>
               A marca, logótipo, fotografias e textos do site pertencem à Uffa Store ou são

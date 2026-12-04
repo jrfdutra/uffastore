@@ -59,6 +59,9 @@ const NPS_BODY_LIMIT = 4_096;
 
 // No máximo 6 mensagens por IP em 10 minutos, por endpoint público de e-mail.
 const publicEmailLimiter = new RateLimiter(6, 10 * 60_000);
+// Endpoints com token ou acesso administrativo: travam força-bruta e abuso.
+const npsLimiter = new RateLimiter(20, 60_000);
+const trackingRegisterLimiter = new RateLimiter(10, 60_000);
 
 /** Conta bytes UTF-8: `String.length` subestima caracteres multibyte (emoji, acentos). */
 const bodyEncoder = new TextEncoder();
@@ -360,6 +363,10 @@ async function handleTrackingRegister(request: Request): Promise<Response> {
     return jsonResponse(503, { success: false, reason: "tracking_not_configured" });
   }
 
+  if (!trackingRegisterLimiter.allows(clientIp(request))) {
+    return jsonResponse(429, { success: false, reason: "rate_limited" });
+  }
+
   const provided = request.headers.get("x-admin-token") ?? "";
   if (!safeEqualStrings(provided, adminToken)) {
     return new Response("Unauthorized", { status: 401 });
@@ -542,6 +549,10 @@ async function handleNpsGet(request: Request): Promise<Response> {
   const secret = getNpsSecret();
   if (!secret) return jsonResponse(503, { success: false, reason: "nps_not_configured" });
 
+  if (!npsLimiter.allows(clientIp(request))) {
+    return jsonResponse(429, { success: false, reason: "rate_limited" });
+  }
+
   const data = verifyNpsLink(npsTokenFrom(request), secret);
   if (!data) return jsonResponse(401, { success: false, reason: "invalid_token" });
 
@@ -566,6 +577,10 @@ async function handleNpsGet(request: Request): Promise<Response> {
 async function handleNpsPost(request: Request): Promise<Response> {
   const secret = getNpsSecret();
   if (!secret) return jsonResponse(503, { success: false, reason: "nps_not_configured" });
+
+  if (!npsLimiter.allows(clientIp(request))) {
+    return jsonResponse(429, { success: false, reason: "rate_limited" });
+  }
 
   const declaredLength = Number.parseInt(request.headers.get("content-length") ?? "", 10);
   if (Number.isFinite(declaredLength) && declaredLength > NPS_BODY_LIMIT) {

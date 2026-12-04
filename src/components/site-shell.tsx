@@ -79,7 +79,11 @@ function CartDrawer() {
       })
       .join(", ");
     const text = `🛒 Carrinho UFFA Store:\n${itemsText}\nTotal: ${money(s.subtotal)}\nVisita: ${window.location.origin}`;
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
+    window.open(
+      `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const handleCopyCart = async () => {
@@ -465,7 +469,7 @@ function MobileNav({
                 isBlackFridayActive ? "text-primary font-black" : "text-foreground"
               }`}
             >
-              Blackfriday
+              Black Month
             </Link>
           </div>
           {BRANDS.map((brand) => {
@@ -602,7 +606,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     document.documentElement.lang = s.language;
   }, [s.language]);
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground pb-16 lg:pb-0">
       <div className="bg-foreground px-4 py-2 text-center text-xs font-bold uppercase text-background dark:bg-brand dark:text-brand-foreground">
         {t.pickup}
       </div>
@@ -806,6 +810,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <Link to="/termos" className="hover:text-brand">
               {tr(s.language, "Termos e Condições", "Terms & Conditions", "Términos y Condiciones")}
             </Link>
+            <a
+              href={company.complaintsBook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-brand"
+            >
+              {tr(s.language, "Livro de Reclamações", "Complaints Book", "Libro de Reclamaciones")}
+            </a>
           </nav>
         </div>
         <div className="border-t border-footer-border px-4 py-5 text-center text-xs text-footer-muted">
@@ -822,6 +834,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </p>
         </div>
       </footer>
+      <MobileBottomNav />
     </div>
   );
 }

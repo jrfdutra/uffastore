@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
-Disallow: /operacoes
 Disallow: /manual
+Disallow: /expedicao
+Disallow: /checkout
+Disallow: /confirmacao
+Disallow: /avaliar
+Disallow: /favoritos
 
 Sitemap: https://www.uffastore.pt/sitemap.xml

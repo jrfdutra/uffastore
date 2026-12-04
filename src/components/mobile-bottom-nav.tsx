@@ -1,67 +1,86 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Search, ShoppingBag, Heart, PackageSearch } from "lucide-react";
+import { Home, Search, ShoppingBag, Heart } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useShop } from "@/lib/shop-context";
 import { tr } from "@/lib/i18n";
-import { copy } from "@/lib/shop-data";
-import { useState, useEffect } from "react";
 
+/**
+ * Barra de navegação inferior (estilo Instagram), só em telemóvel.
+ * Esconde-se ao descer e reaparece ao subir, para não tapar conteúdo.
+ */
 export function MobileBottomNav() {
   const { language, count, setCartOpen } = useShop();
-  const t = copy[language];
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        // Scrolling down
-        setIsVisible(false);
-      } else {
-        // Scrolling up
-        setIsVisible(true);
-      }
-      setLastScrollY(currentScrollY);
+      // Ignora micro-variações (rubber band do iOS) para evitar piscar.
+      if (Math.abs(currentScrollY - lastScrollY.current) < 8) return;
+
+      setIsVisible(!(currentScrollY > lastScrollY.current && currentScrollY > 100));
+      lastScrollY.current = currentScrollY;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+  }, []);
+
+  const itemClass = (active: boolean) =>
+    `flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold uppercase tracking-wide transition-colors ${
+      active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+    }`;
 
   return (
-    <div
-      className={`fixed bottom-0 left-0 z-50 flex h-16 w-full items-center justify-around border-t border-border bg-background transition-transform duration-300 lg:hidden ${
+    <nav
+      aria-label={tr(language, "Navegação principal", "Main navigation", "Navegación principal")}
+      className={`fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur transition-transform duration-300 lg:hidden ${
         isVisible ? "translate-y-0" : "translate-y-full"
       }`}
     >
-      <Link to="/" className="flex flex-col items-center gap-1 p-2 text-xs text-foreground">
+      <Link
+        to="/"
+        className={itemClass(pathname === "/")}
+        aria-current={pathname === "/" ? "page" : undefined}
+      >
         <Home className="size-5" />
         {tr(language, "Início", "Home", "Inicio")}
       </Link>
-      <Link to="/catalogo" className="flex flex-col items-center gap-1 p-2 text-xs text-foreground">
+      <Link
+        to="/catalogo"
+        search={{}}
+        className={itemClass(pathname.startsWith("/catalogo"))}
+        aria-current={pathname.startsWith("/catalogo") ? "page" : undefined}
+      >
         <Search className="size-5" />
         {tr(language, "Pesquisa", "Search", "Buscar")}
       </Link>
       <button
+        type="button"
         onClick={() => setCartOpen(true)}
-        className="flex flex-col items-center gap-1 p-2 text-xs text-foreground relative"
-        aria-label={`${t.cart} (${count})`}
+        className={`relative ${itemClass(false)}`}
+        // Nome diferente do botão do cabeçalho: dois controlos com o mesmo
+        // rótulo acessível confundem leitores de ecrã (e testes).
+        aria-label={`${tr(language, "Abrir carrinho", "Open cart", "Abrir carrito")} (${count})`}
       >
         <ShoppingBag className="size-5" />
         {count > 0 && (
-          <span className="absolute right-4 top-1 grid size-4 place-items-center rounded-full bg-brand text-[9px] font-bold text-brand-foreground">
-            {count}
+          <span className="absolute right-[28%] top-1 grid size-4 place-items-center rounded-full bg-brand text-[9px] font-bold text-brand-foreground">
+            {count > 9 ? "9+" : count}
           </span>
         )}
         {tr(language, "Carrinho", "Cart", "Carrito")}
       </button>
       <Link
         to="/favoritos"
-        className="flex flex-col items-center gap-1 p-2 text-xs text-foreground"
+        className={itemClass(pathname.startsWith("/favoritos"))}
+        aria-current={pathname.startsWith("/favoritos") ? "page" : undefined}
       >
         <Heart className="size-5" />
         {tr(language, "Favoritos", "Wishlist", "Favoritos")}
       </Link>
-    </div>
+    </nav>
   );
 }

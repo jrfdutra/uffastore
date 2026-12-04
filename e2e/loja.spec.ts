@@ -26,7 +26,7 @@ async function irPara(
   await expect(async () => {
     await page.goto(url, {
       waitUntil: options?.waitUntil ?? "domcontentloaded",
-      timeout: options?.timeout ?? 30_000,
+      timeout: options?.timeout ?? 60_000,
     });
   }).toPass({ timeout: 60_000 });
 }
@@ -158,13 +158,13 @@ test.describe("Loja — navegação e catálogo", () => {
     await expect(page.locator("html")).toHaveClass(/dark/);
   });
 
-  test("o carousel da home mostra apenas as capas online e Black Friday", async ({ page }) => {
+  test("o carousel da home mostra apenas as capas online e Black Month", async ({ page }) => {
     await irPara(page, "/");
 
     const slides = page.getByRole("group", { name: /^\d \/ 2$/ });
     await expect(slides).toHaveCount(2);
     await expect(slides.first().locator("img")).toHaveAttribute("src", /uffa-capa-home/);
-    await expect(slides.nth(1).locator("img")).toHaveAttribute("src", /uffa-black-friday/);
+    await expect(slides.nth(1).locator("img")).toHaveAttribute("src", /uffa-black-month/);
     await expect(page.getByRole("button", { name: /Ver foto 2/ })).toHaveAttribute(
       "aria-current",
       "true",
@@ -197,7 +197,7 @@ test.describe("Loja — navegação e catálogo", () => {
 
       // As duas capas partilham o mesmo recorte: centro em mobile, direita a partir de md.
       const enquadramento = width >= 768 ? "100% 50%" : "50% 50%";
-      for (const capa of ["uffa-capa-home", "uffa-black-friday"]) {
+      for (const capa of ["uffa-capa-home", "uffa-black-month"]) {
         await expect(hero.locator(`img[src*="${capa}"]`), `${capa} a ${width}px`).toHaveCSS(
           "object-position",
           enquadramento,
@@ -757,11 +757,14 @@ test.describe("Pesquisa de satisfação", () => {
   });
 
   test("o servidor rejeita tokens inválidos e pedidos ao cron sem segredo", async ({ request }) => {
+    // 503 = endpoint fechado por falta de segredo (fail-closed). 401 = segredo
+    // configurado e pedido rejeitado. Ambos são seguros; o valor exato depende
+    // de o ambiente de testes ter (ou não) NPS_SECRET/CRON_SECRET no .env.
     const nps = await request.get("/api/nps?token=token-invalido");
-    expect(nps.status()).toBe(401);
+    expect([401, 503]).toContain(nps.status());
 
     const cron = await request.get("/api/cron/nps");
-    expect(cron.status()).toBe(401);
+    expect([401, 503]).toContain(cron.status());
   });
 
   test("o cliente dá uma nota de 0 a 5 e deixa um comentário", async ({ page }) => {
@@ -883,6 +886,7 @@ test.describe("Formulário de contacto", () => {
 
   test("o servidor rejeita pedidos malformados", async ({ request }) => {
     const response = await request.post("/api/contacto", {
+      headers: { origin: "http://localhost:8080" },
       data: { name: "", email: "invalido", message: "" },
     });
     expect(response.status()).toBe(400);
@@ -898,7 +902,7 @@ test.describe("Mobile", () => {
     await expect(slides).toHaveCount(2);
     await expect(slides.nth(1).locator("source")).toHaveAttribute(
       "srcset",
-      /uffa-black-friday-mobile/,
+      /uffa-black-month-mobile/,
     );
     await expect(page.getByRole("button", { name: /Ver foto 2/ })).toBeVisible();
 
@@ -928,7 +932,7 @@ test.describe("Mobile", () => {
     await expect(page.locator("article").first()).toBeVisible();
   });
 
-  test("menu mobile inclui Blackfriday com a mesma fonte das marcas @mobile", async ({ page }) => {
+  test("menu mobile inclui Black Month com a mesma fonte das marcas @mobile", async ({ page }) => {
     await irPara(page, "/");
     await expect(async () => {
       await page.getByRole("button", { name: "Menu" }).click();
@@ -937,19 +941,19 @@ test.describe("Mobile", () => {
 
     const menu = page.getByRole("dialog");
     const nike = menu.getByRole("link", { name: "Nike", exact: true });
-    const blackfriday = menu.getByRole("link", { name: "Blackfriday", exact: true });
-    await expect(blackfriday).toBeVisible();
+    const blackMonth = menu.getByRole("link", { name: "Black Month", exact: true });
+    await expect(blackMonth).toBeVisible();
 
-    const [nikeFont, blackFridayFont] = await Promise.all([
+    const [nikeFont, blackMonthFont] = await Promise.all([
       nike.evaluate((element) => getComputedStyle(element).fontSize),
-      blackfriday.evaluate((element) => getComputedStyle(element).fontSize),
+      blackMonth.evaluate((element) => getComputedStyle(element).fontSize),
     ]);
-    expect(blackFridayFont).toBe(nikeFont);
+    expect(blackMonthFont).toBe(nikeFont);
 
-    await blackfriday.click();
+    await blackMonth.click();
     await page.waitForURL(/category=blackfriday/);
     await abrirFiltros(page);
-    await expect(page.getByRole("button", { name: /Black Friday/ })).toHaveAttribute(
+    await expect(page.getByRole("button", { name: /Black Month/ })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

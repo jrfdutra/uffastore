@@ -6,13 +6,13 @@ import { useShop } from "@/lib/shop-context";
 import { tr } from "@/lib/i18n";
 
 const AUTOPLAY_MS = 9000;
-/** Black Friday 2026: a primeira imagem visível é sempre a capa da campanha. */
+/** Black Month 2026: a primeira imagem visível é sempre a capa da campanha. */
 const INITIAL_SLIDE_INDEX = 1;
 
 const CAPA_HOME = "/capas/uffa-capa-home.webp";
 const CAPA_HOME_MOBILE = "/capas/uffa-capa-home-mobile.webp";
-const CAPA_BLACK_FRIDAY = "/capas/uffa-black-friday.webp";
-const CAPA_BLACK_FRIDAY_MOBILE = "/capas/uffa-black-friday-mobile.webp";
+const CAPA_BLACK_MONTH = "/capas/uffa-black-month.webp";
+const CAPA_BLACK_MONTH_MOBILE = "/capas/uffa-black-month-mobile.webp";
 
 type Slide = {
   id: string;
@@ -38,10 +38,10 @@ const slides: Slide[] = [
     imageClassName: "object-center md:object-right",
   },
   {
-    id: "capa-black-friday",
-    name: "Black Friday na Uffa Store",
-    image: CAPA_BLACK_FRIDAY,
-    imageMobile: CAPA_BLACK_FRIDAY_MOBILE,
+    id: "capa-black-month",
+    name: "Black Month na Uffa Store",
+    image: CAPA_BLACK_MONTH,
+    imageMobile: CAPA_BLACK_MONTH_MOBILE,
     href: "/catalogo",
     hideSlogan: true,
     // Mesmo enquadramento da capa rosa: em desktop o texto fica à direita.
@@ -50,8 +50,8 @@ const slides: Slide[] = [
 ];
 
 /**
- * Hero com carrossel: capa "a UFFA agora é online" + capa de Black Friday.
- * Arranca sempre na capa de Black Friday. Ambas já têm o texto na imagem; o
+ * Hero com carrossel: capa "a UFFA agora é online" + capa de Black Month.
+ * Arranca sempre na capa de Black Month. Ambas já têm o texto na imagem; o
  * título `srTitle` mantém o H1 acessível.
  */
 export function HeroCarousel({ children, srTitle }: { children: ReactNode; srTitle: string }) {

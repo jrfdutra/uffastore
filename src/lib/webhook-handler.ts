@@ -35,8 +35,9 @@ export async function processOrderPaidWebhook(
     return { success: false, reason: parsed.reason };
   }
 
+  // Sem PII nos logs: basta o número da encomenda para correlacionar.
   console.log(
-    `[Webhook] A enviar e-mail para ${parsed.order.email} (Encomenda ${parsed.order.orderNumber})...`,
+    `[Webhook] A enviar e-mail de confirmação (Encomenda ${parsed.order.orderNumber})...`,
   );
 
   try {
