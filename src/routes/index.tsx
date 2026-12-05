@@ -52,6 +52,18 @@ const hero = {
 };
 
 /**
+ * Produto escolhido à mão para a capa de cada marca na home. Tem prioridade
+ * sobre a ordem do catálogo, para a capa não mudar sozinha.
+ */
+const CAPA_POR_MARCA: Partial<Record<Brand, string>> = {
+  nike: "air-force-w-rope-lace-offwhite",
+};
+
+/** A imagem padrão da UFFA não deve servir de capa de marca. */
+const ehFotoPadrao = (image: string | undefined): boolean =>
+  !image || image === FOTO_PADRAO || /\/uffa-modelo-padrao/i.test(image);
+
+/**
  * Capa de cada marca: usa a fotografia real do primeiro produto da marca,
  * pela ordem do catálogo (a Shopify é a fonte de verdade). Quando nenhum produto
  * da marca tem fotografia própria, recorre à imagem padrão da UFFA.
@@ -59,12 +71,13 @@ const hero = {
 function brandCovers(catalog: Product[]): Record<Brand, string> {
   return BRANDS.reduce(
     (covers, brand) => {
-      const cover = catalog.find(
-        (product) =>
-          getProductBrand(product) === brand &&
-          Boolean(product.image) &&
-          product.image !== FOTO_PADRAO,
-      );
+      const temFotografiaPropria = (product: Product) => !ehFotoPadrao(product.image);
+      const preferido = CAPA_POR_MARCA[brand];
+      const cover =
+        (preferido && catalog.find((p) => p.id === preferido && temFotografiaPropria(p))) ||
+        catalog.find(
+          (product) => getProductBrand(product) === brand && temFotografiaPropria(product),
+        );
       covers[brand] = cover?.image ?? FOTO_PADRAO;
       return covers;
     },
