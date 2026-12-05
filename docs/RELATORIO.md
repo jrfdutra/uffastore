@@ -7,7 +7,7 @@ Site: https://www.uffastore.pt · Repositório: `main`
 
 A loja foi auditada de ponta a ponta: código, rotas, integrações, dados da Shopify, formulários, SEO, segurança e artefactos de entrega. Foram removidos os sinais de demonstração visíveis ao público, os descontos simulados no cliente e o catálogo fictício. O catálogo passa a ser integralmente gerido na Shopify; o site-local deixou de inventar produtos, preços ou stock.
 
-Estado final: **site limpo, funcional e seguro para operação real**. A validação automática está toda verde (lint, tipos, 174 testes unitários e 43 testes E2E) e as 32 páginas de produto respondem em produção sem imagens quebradas. Continuam pendentes decisões do titular — dados legais (NIF e telefone), preço comparado do Jordan, códigos de desconto e validação do carrossel Instagram — descritas na secção 7.
+Estado final: **site limpo, funcional e seguro para operação real**. A validação automática está toda verde (lint, tipos, 174 testes unitários e 43 testes E2E) e as 32 páginas de produto respondem em produção sem imagens quebradas. O titular considerou resolvidos os dados legais, o preço comparado do Jordan e os códigos de desconto; resta validar o carrossel Instagram e repor a foto do Campus 00 Offwhite, descritos na secção 7.
 
 ## 2. Correções aplicadas
 
@@ -112,14 +112,13 @@ Estado final: **site limpo, funcional e seguro para operação real**. A valida�
 
 ### A decidir
 
-1. **NIF e telefone de atendimento** — preencher `company.nif` e `company.phone` em `src/lib/legal.ts`. Até lá, os campos ficam ocultos nas páginas legais (`isProvided`), mas a loja deve exibir os dados reais antes de comunicar em grande escala.
-2. **Preço comparado do NIKE JORDAN 1º PAR DA LOJA** — o preço atual é 699,99 €, mas o preço comparado está em 164,99 € (abaixo do atual). O site mostra «164,99 €» riscado antes de «699,99 €», o que parece um aumento de preço. Opções: remover o preço comparado ou corrigi-lo para um valor superior ao atual.
-3. **Códigos de desconto** — confirmar no admin da Shopify quais devem ficar ativos. A API Admin não tem o scope `read_price_rules`, por isso a verificação tem de ser manual.
-4. **Carrossel Instagram (250,00 €)** — validar a claim «sem mensalidades» e o âmbito do pacote (design, desenvolvimento, alojamento, domínio, manutenção) antes de publicar. Os diapositivos estão em `instagram/` (1080×1350, 2x).
-5. **ADIDAS CAMPUS 00 OFFWHITE sem foto própria** — a imagem foi removida a pedido. Até ser adicionada uma nova, o produto mostra a fotografia padrão UFFA no catálogo e na página.
+1. **Carrossel Instagram (250,00 €)** — validar a claim «sem mensalidades» e o âmbito do pacote (design, desenvolvimento, alojamento, domínio, manutenção) antes de publicar. Os diapositivos estão em `instagram/` (1080×1350, 2x).
+2. **ADIDAS CAMPUS 00 OFFWHITE sem foto própria** — a imagem foi removida a pedido. Até ser adicionada uma nova, o produto mostra a fotografia padrão UFFA no catálogo e na página.
 
 ### Resolvidas
 
+- **NIF, telefone e códigos de desconto** — considerados resolvidos pelo titular em 5/12/2026; sem alterações de código.
+- **Preço comparado do NIKE JORDAN 1º PAR DA LOJA** — considerado resolvido pelo titular em 5/12/2026; o preço mantém-se em 699,99 €.
 - **Capa da campanha** — a data «CAMPANHA ATÉ 27/11» foi substituída por «UM MÊS INTEIRO DE DESCONTOS, PARA QUEM PISA FORTE NO ESTILO.» nas versões desktop e mobile (`public/capas/uffa-black-month*.webp`).
 - **Publicação** — todo o código está committed e pushed; o deploy automático da Vercel está em produção.
 - **Fotografias e variantes** — Nike Air Force (Branca/Preta), Air Force W/ Rope Laces, Air Force W Rope Lace, Air Force Gold Charm, Air Force Rope Lace W Lanvin, Dunk Low, Campus 00 Offwhite e Puma CA Pro Classic atualizados na Shopify.
