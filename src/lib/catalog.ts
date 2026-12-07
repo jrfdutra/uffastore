@@ -195,12 +195,27 @@ function toProduct(node: ShopifyProductNode): Product {
     brandFromText(node.vendor, node.title, node.handle),
   );
 
-  const priceValues = sizes.map((size) => size.price ?? 0).filter((price) => price > 0);
+  // O cartão do catálogo mostra a fotografia de capa, por isso o preço tem de
+  // ser o dessa fotografia. Usar sempre a variante mais barata fazia um par com
+  // defeito de outra cor (ex.: New Balance 530 Branco e Verde, 29,99 €) aparecer
+  // com o preço errado ao lado da foto do par Branco e Vermelho (54,99 €).
+  const variantDaCapa = node.variants?.nodes?.find(
+    (variant) => variant.image?.url && variant.image.url === primaryImage,
+  );
+  const corDaCapa = variantDaCapa
+    ? optionValue(variantDaCapa.selectedOptions, /^cor(es)?$|^colou?r$/i)
+    : undefined;
+  const corDaCapaSlug = corDaCapa ? colorSlug(corDaCapa) : undefined;
+  const tamanhosDaCapa = corDaCapaSlug ? sizes.filter((size) => size.color === corDaCapaSlug) : [];
+  // Sem cor identificável na capa, mantém-se o comportamento anterior (todas).
+  const baseDePreco = tamanhosDaCapa.length ? tamanhosDaCapa : sizes;
+
+  const priceValues = baseDePreco.map((size) => size.price ?? 0).filter((price) => price > 0);
 
   // Preço antigo a riscar: o compareAtPrice da variante mais barata que tenha
   // um valor diferente do atual. Inclui casos excecionais em que o valor antigo
   // é inferior (ex.: Nike Jordan 1º Par Da Loja) — nesses não há percentagem.
-  const saleVariant = sizes
+  const saleVariant = baseDePreco
     .filter(
       (size) => size.compareAtPrice !== undefined && size.compareAtPrice !== (size.price ?? 0),
     )
