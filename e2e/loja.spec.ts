@@ -257,7 +257,9 @@ test.describe("Loja — navegação e catálogo", () => {
     await abrirFiltros(page);
     const escalaoNike = page.locator("fieldset").filter({ hasText: "Escalão de Tamanho" });
     await expect(escalaoNike.getByRole("button", { name: "Todos", exact: true })).toHaveCount(0);
-    await expect(escalaoNike.getByRole("button", { name: /Criança/ })).toBeVisible();
+    // A Nike já não tem pares de Criança em catálogo (anúncio arquivado), por isso
+    // só restam os escalões GS e Sénior.
+    await expect(escalaoNike.getByRole("button", { name: /Criança/ })).toHaveCount(0);
     await expect(escalaoNike.getByRole("button", { name: /GS/ })).toBeVisible();
     await expect(escalaoNike.getByRole("button", { name: /Sénior/ })).toBeVisible();
 
