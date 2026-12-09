@@ -110,6 +110,16 @@ export function isProductInCategory(
       idLower.includes("lanvin");
     return getProductCategories(product).includes("personalizacao") || isCustomized;
   }
+  if (category === "blackfriday") {
+    const nameLower = (product.name || "").toLowerCase();
+    const idLower = (product.id || "").toLowerCase();
+    const isChristmasDayProduct =
+      idLower.includes("air-force-shine") ||
+      nameLower.includes("air force shine") ||
+      idLower.includes("air-force-w-rope-lace-offwhite") ||
+      nameLower.includes("offwhite");
+    return getProductCategories(product).includes("blackfriday") || isChristmasDayProduct;
+  }
   return getProductCategories(product).includes(category);
 }
 

@@ -11,6 +11,7 @@ import { ModelSearch } from "@/components/model-search";
 import { FOTO_PADRAO } from "@/lib/consolidated-catalog";
 import { useShop } from "@/lib/shop-context";
 import { ProductRequestCard } from "@/components/product-request-card";
+import { ReviewsCarousel } from "@/components/reviews-carousel";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -159,6 +160,8 @@ function Home() {
       <section className="mx-auto max-w-7xl px-4 py-16 md:py-20 md:px-6">
         <Newsletter />
       </section>
+
+      <ReviewsCarousel />
     </>
   );
 }

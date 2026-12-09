@@ -37,13 +37,24 @@ function asCategory(value: string): Category | undefined {
   const normalized = value.trim().toLowerCase();
   if (normalized.includes("person") || normalized.includes("custom")) return "personalizacao";
   if (normalized === "sales" || normalized.includes("promo")) return "blackfriday";
-  if (normalized.includes("black friday") || normalized.includes("blackfriday"))
+  if (
+    normalized.includes("black friday") ||
+    normalized.includes("blackfriday") ||
+    normalized.includes("christmas")
+  )
     return "blackfriday";
   if (normalized === "casual" || normalized === "streetwear") return "lifestyle";
   if (normalized.includes("run")) return "running";
   if (normalized.includes("limit")) return "limited";
   return categories.includes(normalized as Category) ? (normalized as Category) : undefined;
 }
+
+/** Produtos incluídos diretamente na campanha Christmas Day's. */
+const CHRISTMAS_DAY_HANDLES = new Set([
+  "air-force-shine",
+  "air-force-shine-w-rope-laces",
+  "air-force-w-rope-lace-offwhite",
+]);
 
 /** Converte "Grey Fog" / "Azul Marinho" num slug estável. */
 export function colorSlug(value: string): string {
@@ -233,10 +244,15 @@ function toProduct(node: ShopifyProductNode): Product {
       : (fallback?.category ?? "lifestyle");
   const primaryCategory: Category =
     rawPrimaryCategory === "promocoes" ? "blackfriday" : rawPrimaryCategory;
+  const isChristmasDay =
+    CHRISTMAS_DAY_HANDLES.has(node.handle) ||
+    /air\s*force\s*shine/i.test(node.title) ||
+    node.handle.includes("offwhite");
   const extraCategories = Array.from(
     new Set<Category>([
       ...(fallback?.categories ?? []),
       ...(node.tags ?? []).map(asCategory).filter((tag): tag is Category => Boolean(tag)),
+      ...(isChristmasDay ? (["blackfriday"] as const) : []),
     ]),
   )
     // "Promoções" foi fundida na categoria única "Promoções - Black Friday".
