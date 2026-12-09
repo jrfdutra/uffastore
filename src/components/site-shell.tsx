@@ -17,6 +17,7 @@ import {
   Heart,
   HelpCircle,
   ChevronDown,
+  Snowflake,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -465,11 +466,12 @@ function MobileNav({
               search={{ category: "blackfriday" }}
               onClick={close}
               aria-current={isBlackFridayActive ? "page" : undefined}
-              className={`flex py-4 text-left font-display text-3xl uppercase ${
+              className={`flex items-center gap-2.5 py-4 text-left font-display text-3xl uppercase ${
                 isBlackFridayActive ? "text-primary font-black" : "text-foreground"
               }`}
             >
-              Black Month
+              <Snowflake className="size-6 text-primary animate-pulse" />
+              Christmas Day's
             </Link>
           </div>
           {BRANDS.map((brand) => {
@@ -735,6 +737,80 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main key={pathname}>{children}</main>
+      <section className="border-t border-border bg-card/40 py-16 px-4 md:px-6">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center">
+            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              {tr(s.language, "Opiniões verificadas", "Verified reviews", "Opiniones verificadas")}
+            </span>
+            <h2 className="mt-2 font-display text-4xl uppercase tracking-wide md:text-5xl">
+              {tr(s.language, "O que dizem os nossos clientes", "What our customers say", "Lo que dicen nuestros clientes")}
+            </h2>
+            <div className="mx-auto mt-3 h-1 w-16 bg-primary" />
+          </div>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                name: "Mariana S.",
+                location: "Lisboa",
+                rating: 5,
+                comment: {
+                  pt: "Atendimento impecável e sapatilhas originais de alta qualidade. Chegaram super rápido!",
+                  en: "Impeccable service and original high quality sneakers. Arrived super fast!",
+                  es: "¡Servicio impecable y zapatillas originales de alta calidad. Llegaron super rápido!"
+                }
+              },
+              {
+                name: "Gonçalo R.",
+                location: "Porto",
+                rating: 5,
+                comment: {
+                  pt: "Adorei os cordões rope laces e o detalhe das caixas. Recomendo a 100% a Uffa Store!",
+                  en: "Loved the rope laces and the box details. I 100% recommend Uffa Store!",
+                  es: "¡Me encantaron los cordones rope laces y el detalle de las cajas. Recomiendo 100% Uffa Store!"
+                }
+              },
+              {
+                name: "Beatriz M.",
+                location: "Coimbra",
+                rating: 5,
+                comment: {
+                  pt: "Comprei os Campus 00 e são super confortáveis. Entrega em mãos no NorteShopping perfeita.",
+                  en: "Bought the Campus 00 and they are super comfortable. Perfect hand delivery at NorteShopping.",
+                  es: "Compré las Campus 00 y son súper cómodas. Entrega en mano en NorteShopping perfecta."
+                }
+              },
+              {
+                name: "Tiago P.",
+                location: "Braga",
+                rating: 5,
+                comment: {
+                  pt: "Qualidade topo e excelente comunicação no apoio ao cliente. Já estou a planear o próximo par!",
+                  en: "Top quality and excellent customer support communication. Already planning the next pair!",
+                  es: "Calidad top y excelente comunicación de atención al cliente. ¡Ya planeando el próximo par!"
+                }
+              },
+            ].map((review, i) => (
+              <div key={i} className="flex flex-col justify-between border border-border bg-background p-6 shadow-sm">
+                <div>
+                  <div className="flex gap-1 text-amber-400">
+                    {Array.from({ length: review.rating }).map((_, j) => (
+                      <span key={j} className="text-base">★</span>
+                    ))}
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                    "{review.comment[s.language] || review.comment.pt}"
+                  </p>
+                </div>
+                <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                  <span className="font-display text-sm uppercase tracking-wide">{review.name}</span>
+                  <span className="text-xs text-muted-foreground">{review.location}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
       <footer className="border-t border-border bg-footer text-footer-foreground">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 md:grid-cols-2 md:px-6 lg:grid-cols-[1.5fr_1fr]">
           <div>

@@ -120,9 +120,9 @@ export const categoryNames: Record<Category, Record<Language, string>> = {
   limited: { pt: "Edições Limitadas", en: "Limited Editions", es: "Ediciones Limitadas" },
   personalizacao: { pt: "Personalização", en: "Customization", es: "Personalización" },
   blackfriday: {
-    pt: "Promoções - Black Month",
-    en: "Sales - Black Month",
-    es: "Promociones - Black Month",
+    pt: "Promoções - Christmas Day's",
+    en: "Sales - Christmas Day's",
+    es: "Promociones - Christmas Day's",
   },
 };
 

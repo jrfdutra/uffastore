@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, ShoppingBag, Check, Heart } from "lucide-react";
+import { ArrowUpRight, ShoppingBag, Check, Heart, Snowflake } from "lucide-react";
 import {
   categoryNames,
   getProductEffectiveStatus,
@@ -71,8 +71,10 @@ export function ProductCard({ product }: { product: Product }) {
             {temBarraTopo && (
               <div className="absolute inset-x-0 top-0 z-10 flex flex-col">
                 {mostraBlackFriday && (
-                  <span className="block w-full border border-white/25 bg-black px-3 py-1 text-center font-display text-xs uppercase tracking-widest font-black text-white shadow-md sm:text-sm">
-                    {tr(language, "BLACK MONTH", "BLACK MONTH", "BLACK MONTH")}
+                  <span className="flex items-center justify-center gap-2 w-full border border-white/25 bg-black px-3 py-1 text-center font-display text-xs uppercase tracking-widest font-black text-white shadow-md sm:text-sm">
+                    <Snowflake className="size-4 text-cyan-300" />
+                    {tr(language, "CHRISTMAS DAY'S", "CHRISTMAS DAY'S", "CHRISTMAS DAY'S")}
+                    <Snowflake className="size-4 text-cyan-300" />
                   </span>
                 )}
                 {isOfertaLimitada && (
@@ -146,7 +148,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </Link>
 
-        <div className="mt-3 flex items-start justify-between gap-2 h-14">
+        <div className="mt-3 flex items-start justify-between gap-2 min-h-[3.5rem]">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
               {brandLabelFor(product, language) ?? categoryNames[product.category][language]}
@@ -154,7 +156,7 @@ export function ProductCard({ product }: { product: Product }) {
             <Link
               to="/produto/$productId"
               params={{ productId: product.id }}
-              className="mt-0.5 block font-bold text-foreground hover:text-primary leading-tight line-clamp-2"
+              className="mt-0.5 block break-words font-bold text-foreground hover:text-primary leading-tight line-clamp-3 md:line-clamp-2"
             >
               {product.name}
             </Link>

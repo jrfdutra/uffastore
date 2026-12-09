@@ -298,20 +298,60 @@ export async function loadProduct(handle: string): Promise<Product | undefined> 
 }
 
 /**
+ * Produto que deve aparecer sempre no topo da grelha (AIR FORCE GOLD CHARM).
+ */
+const PRODUTO_NO_TOPO = "nike-air-force-chapa-dourada";
+
+/**
+ * Produto que deve aparecer sempre no fim da grelha, independentemente da
+ * ordem devolvida pela Shopify ou pela lista consolidada.
+ */
+const PRODUTO_NO_FIM = "air-force-w-rope-lace";
+
+/** Move o produto indicado para o topo da lista sem alterar a ordem relativa dos restantes. */
+function moverParaOTopo(lista: Product[], id: string): Product[] {
+  const index = lista.findIndex((produto) => produto.id === id);
+  if (index <= 0) return lista;
+  const produto = lista[index];
+  if (!produto) return lista;
+  const copia = [...lista];
+  copia.splice(index, 1);
+  copia.unshift(produto);
+  return copia;
+}
+
+/** Move o produto indicado para o fim da lista sem alterar os restantes. */
+function moverParaOFim(lista: Product[], id: string): Product[] {
+  const index = lista.findIndex((produto) => produto.id === id);
+  if (index === -1) return lista;
+  const produto = lista[index];
+  if (!produto) return lista;
+  const copia = [...lista];
+  copia.splice(index, 1);
+  copia.push(produto);
+  return copia;
+}
+
+/** Aplica ordenação de topo e de fim. */
+function ordenarEspecial(lista: Product[]): Product[] {
+  return moverParaOFim(moverParaOTopo(lista, PRODUTO_NO_TOPO), PRODUTO_NO_FIM);
+}
+
+/**
  * Carrega o catálogo a partir da Shopify. Esta função corre também no servidor,
  * pelo que o primeiro render (SSR) e a hidratação usam exatamente os mesmos
  * dados — sem troca de imagens depois do primeiro paint.
  */
 export async function loadCatalog(): Promise<Product[]> {
   const consolidatedList = getConsolidatedAsProducts();
-  if (!isShopifyConfigured()) return consolidatedList;
+  if (!isShopifyConfigured()) return ordenarEspecial(consolidatedList);
 
   try {
     const nodes = await fetchShopifyProducts(50);
-    if (!nodes.length) return consolidatedList;
+    if (!nodes.length) return ordenarEspecial(consolidatedList);
 
     const mapped = nodes.map(toProduct);
-    return mapped.sort((a, b) => {
+    const ordenados = mapped.sort((a, b) => {
       const indexA = consolidatedList.findIndex((item) => item.id === a.id);
       const indexB = consolidatedList.findIndex((item) => item.id === b.id);
       if (indexA === -1 && indexB === -1) return 0;
@@ -319,8 +359,9 @@ export async function loadCatalog(): Promise<Product[]> {
       if (indexB === -1) return -1;
       return indexA - indexB;
     });
+    return ordenarEspecial(ordenados);
   } catch (error) {
     console.warn("[shopify] catálogo indisponível, a usar dados locais:", error);
-    return consolidatedList;
+    return ordenarEspecial(consolidatedList);
   }
 }
