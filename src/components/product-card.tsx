@@ -148,55 +148,53 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </Link>
 
-        <div className="mt-3 flex items-start justify-between gap-2 min-h-[3.5rem]">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-              {brandLabelFor(product, language) ?? categoryNames[product.category][language]}
-            </p>
-            <Link
-              to="/produto/$productId"
-              params={{ productId: product.id }}
-              className="mt-0.5 block break-words font-bold text-foreground hover:text-primary leading-tight line-clamp-3 md:line-clamp-2"
-            >
-              {product.name}
-            </Link>
-          </div>
-
-          <div className="text-right flex flex-col justify-end h-full min-w-[70px]">
-            {displayOriginalPrice && displayOriginalPrice > displayPrice ? (
-              <div className="flex flex-col items-end">
-                <span className="text-[10px] font-medium text-muted-foreground line-through leading-none">
-                  {money(displayOriginalPrice)}
-                </span>
-                <span className="mt-1 flex items-center gap-1">
-                  {discountPercent > 0 && (
-                    <span className="bg-black px-1 py-0.5 text-[9px] font-black uppercase tracking-wide text-white leading-none">
-                      -{discountPercent}%
-                    </span>
-                  )}
-                  <span className="text-base font-bold text-foreground leading-none">
-                    {money(displayPrice)}
-                  </span>
-                </span>
-              </div>
-            ) : (
-              <span
-                className={`font-bold text-foreground leading-none ${
-                  isSale ? "text-base" : "text-sm"
-                }`}
+        <div className="mt-3 flex flex-col gap-2">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                {brandLabelFor(product, language) ?? categoryNames[product.category][language]}
+              </p>
+              <Link
+                to="/produto/$productId"
+                params={{ productId: product.id }}
+                className="mt-0.5 block break-words font-bold text-foreground hover:text-primary leading-tight text-xs sm:text-sm line-clamp-2"
               >
-                {money(displayPrice)}
-              </span>
-            )}
+                {product.name}
+              </Link>
+            </div>
+
+            <div className="text-right shrink-0">
+              {displayOriginalPrice && displayOriginalPrice > displayPrice ? (
+                <div className="flex flex-col items-end">
+                  <span className="text-[10px] font-medium text-muted-foreground line-through leading-none">
+                    {money(displayOriginalPrice)}
+                  </span>
+                  <span className="mt-1 flex items-center gap-1">
+                    {discountPercent > 0 && (
+                      <span className="bg-black px-1 py-0.5 text-[9px] font-black uppercase tracking-wide text-white leading-none">
+                        -{discountPercent}%
+                      </span>
+                    )}
+                    <span className="text-sm sm:text-base font-bold text-foreground leading-none">
+                      {money(displayPrice)}
+                    </span>
+                  </span>
+                </div>
+              ) : (
+                <span className="font-bold text-foreground text-sm sm:text-base leading-none">
+                  {money(displayPrice)}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-border">
+      <div className="mt-3 pt-2.5 border-t border-border">
         <Button
           asChild
           size="sm"
-          className="w-full rounded-none h-11 text-[11px] font-black uppercase tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-[0.98] shadow-sm"
+          className="w-full rounded-none h-10 text-[10px] sm:text-[11px] font-black uppercase tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-[0.98] shadow-sm"
         >
           <Link to="/produto/$productId" params={{ productId: product.id }}>
             {tr(language, "Ver detalhes", "View details", "Ver detalles")}
