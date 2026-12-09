@@ -148,44 +148,37 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         </Link>
 
-        <div className="mt-3 flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                {brandLabelFor(product, language) ?? categoryNames[product.category][language]}
-              </p>
-              <Link
-                to="/produto/$productId"
-                params={{ productId: product.id }}
-                className="mt-0.5 block break-words font-bold text-foreground hover:text-primary leading-tight text-xs sm:text-sm line-clamp-2"
-              >
-                {product.name}
-              </Link>
-            </div>
-
-            <div className="text-right shrink-0">
-              {displayOriginalPrice && displayOriginalPrice > displayPrice ? (
-                <div className="flex flex-col items-end">
-                  <span className="text-[10px] font-medium text-muted-foreground line-through leading-none">
-                    {money(displayOriginalPrice)}
-                  </span>
-                  <span className="mt-1 flex items-center gap-1">
-                    {discountPercent > 0 && (
-                      <span className="bg-black px-1 py-0.5 text-[9px] font-black uppercase tracking-wide text-white leading-none">
-                        -{discountPercent}%
-                      </span>
-                    )}
-                    <span className="text-sm sm:text-base font-bold text-foreground leading-none">
-                      {money(displayPrice)}
-                    </span>
-                  </span>
-                </div>
-              ) : (
-                <span className="font-bold text-foreground text-sm sm:text-base leading-none">
+        <div className="mt-3 flex flex-col gap-1.5 text-left">
+          <Link
+            to="/produto/$productId"
+            params={{ productId: product.id }}
+            className="block break-words font-bold text-foreground hover:text-primary leading-tight text-xs sm:text-sm line-clamp-2"
+          >
+            {product.name}
+          </Link>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
+            {brandLabelFor(product, language) ?? categoryNames[product.category][language]}
+          </p>
+          <div className="mt-0.5">
+            {displayOriginalPrice && displayOriginalPrice > displayPrice ? (
+              <div className="flex items-center gap-2">
+                <span className="text-sm sm:text-base font-bold text-foreground leading-none">
                   {money(displayPrice)}
                 </span>
-              )}
-            </div>
+                <span className="text-[10px] font-medium text-muted-foreground line-through leading-none">
+                  {money(displayOriginalPrice)}
+                </span>
+                {discountPercent > 0 && (
+                  <span className="bg-black px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white leading-none">
+                    -{discountPercent}%
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span className="font-bold text-foreground text-sm sm:text-base leading-none block">
+                {money(displayPrice)}
+              </span>
+            )}
           </div>
         </div>
       </div>
