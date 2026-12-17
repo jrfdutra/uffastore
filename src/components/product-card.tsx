@@ -16,7 +16,13 @@ import { tr } from "@/lib/i18n";
 import { temOfertaLimitada } from "@/lib/ofertas";
 import { OfertaLimitadaTag } from "@/components/oferta-limitada-tag";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  selectedSize,
+}: {
+  product: Product;
+  selectedSize?: number | undefined;
+}) {
   const { language, wishlist, toggleWishlist } = useShop();
 
   const effectiveStatus = getProductEffectiveStatus(product);
@@ -48,12 +54,15 @@ export function ProductCard({ product }: { product: Product }) {
   const hasDiscount = discountPercent > 0;
   const isSale = isProductInCategory(product, "promocoes") || hasDiscount;
 
+  const productSearch = selectedSize ? { size: selectedSize } : {};
+
   return (
     <article className="group relative flex flex-col border border-border bg-card p-3 transition duration-300 hover:border-primary/50 hover:shadow-md h-full">
       <div className="flex-1">
         <Link
           to="/produto/$productId"
           params={{ productId: product.id }}
+          search={productSearch}
           className="block overflow-hidden bg-product focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="relative aspect-[4/5] overflow-hidden">
@@ -152,6 +161,7 @@ export function ProductCard({ product }: { product: Product }) {
           <Link
             to="/produto/$productId"
             params={{ productId: product.id }}
+            search={productSearch}
             className="block break-words font-bold text-foreground hover:text-primary leading-tight text-xs sm:text-sm line-clamp-2"
           >
             {product.name}
@@ -189,7 +199,7 @@ export function ProductCard({ product }: { product: Product }) {
           size="sm"
           className="w-full rounded-none h-10 text-[10px] sm:text-[11px] font-black uppercase tracking-widest bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 active:scale-[0.98] shadow-sm"
         >
-          <Link to="/produto/$productId" params={{ productId: product.id }}>
+          <Link to="/produto/$productId" params={{ productId: product.id }} search={productSearch}>
             {tr(language, "Ver detalhes", "View details", "Ver detalles")}
           </Link>
         </Button>

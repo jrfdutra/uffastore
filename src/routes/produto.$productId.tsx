@@ -21,7 +21,7 @@ import {
 import { brandLabelFor } from "@/lib/brands";
 import { loadProduct } from "@/lib/catalog";
 import { useShop } from "@/lib/shop-context";
-import { type Escalao } from "@/lib/precos";
+import { escalaoPorTamanho, type Escalao } from "@/lib/precos";
 import {
   escaloesDisponiveis as escaloesComStock,
   precoApresentado,
@@ -52,6 +52,11 @@ const SELECAO_INICIAL: Record<string, { cor?: string; corda?: string }> = {
 };
 
 export const Route = createFileRoute("/produto/$productId")({
+  validateSearch: (search: Record<string, unknown>) => {
+    const raw = search["size"];
+    const n = typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : NaN;
+    return Number.isFinite(n) && n > 0 ? { size: n } : {};
+  },
   loader: async ({ params }) => {
     const product = await loadProduct(params.productId);
     if (!product) throw notFound();
@@ -90,16 +95,29 @@ function ProductDetail() {
     s = useShop(),
     t = copy[s.language];
   const p = s.catalog.find((item) => item.id === loaderProduct.id) ?? loaderProduct;
+  const search = Route.useSearch();
 
   const selecaoInicial = SELECAO_INICIAL[p.id] ?? {};
-  const [selectedColor, setSelectedColor] = useState<string | undefined>(selecaoInicial.cor);
+  const requestedSize =
+    typeof search.size === "number" &&
+    p.sizes.some((size) => size.size === search.size && size.stock > 0)
+      ? search.size
+      : undefined;
+  const requestedSizeVariant = requestedSize
+    ? p.sizes.find((size) => size.size === requestedSize && size.stock > 0)
+    : undefined;
+  const [selectedColor, setSelectedColor] = useState<string | undefined>(
+    requestedSizeVariant?.color ?? selecaoInicial.cor,
+  );
   const [selectedCord, setSelectedCord] = useState<string | undefined>(undefined);
   const [personalizacao, setPersonalizacao] = useState<Personalizacao>(() =>
     selecaoInicial.corda ? { corda: selecaoInicial.corda } : {},
   );
   const [erroPersonalizacao, setErroPersonalizacao] = useState(false);
-  const [selectedEscalao, setSelectedEscalao] = useState<Escalao | undefined>(undefined);
-  const [selected, setSelected] = useState<number>();
+  const [selectedEscalao, setSelectedEscalao] = useState<Escalao | undefined>(
+    requestedSize ? escalaoPorTamanho(requestedSize) : undefined,
+  );
+  const [selected, setSelected] = useState<number | undefined>(requestedSize);
   const [activeImage, setActiveImage] = useState(0);
   const [error, setError] = useState(false);
 

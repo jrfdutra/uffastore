@@ -255,12 +255,17 @@ function Catalog() {
           // Filtro de Agrupamento de Escalão de Tamanho
           if (selectedSizeGroup !== "all") {
             const group = sizeGroups.find((g) => g.key === selectedSizeGroup);
-            if (group && !p.sizes.some((s) => group.options.some((o) => o.value === s.size)))
+            if (
+              group &&
+              !p.sizes.some(
+                (s) => s.stock > 0 && group.options.some((o) => o.value === s.size),
+              )
+            )
               return false;
           }
 
-          // Filtro de Tamanho Específico
-          if (size !== "all" && !p.sizes.some((s) => s.size === size)) return false;
+          // Filtro de Tamanho Específico (só produtos com stock nesse número)
+          if (size !== "all" && !p.sizes.some((s) => s.size === size && s.stock > 0)) return false;
 
           // Filtro de Cor: a Shopify guarda nomes como "Preta" ou "Branco e
           // Laranja", por isso comparamos termos e não slugs exatos.
@@ -572,7 +577,11 @@ function Catalog() {
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-10 xl:grid-cols-3">
               {list.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  selectedSize={size !== "all" ? size : undefined}
+                />
               ))}
             </div>
           )}
