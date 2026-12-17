@@ -301,19 +301,19 @@ export function resetCatalogToDefault(): Product[] {
 export async function loadProduct(handle: string): Promise<Product | undefined> {
   const consolidatedList = getConsolidatedAsProducts();
   const local = consolidatedList.find((item) => item.id === handle);
-  if (!isShopifyConfigured()) return local;
-
-  // No cliente, devolve o produto local imediatamente para não bloquear a navegação.
-  // O contexto (ShopProvider) já carrega/atualiza o catálogo da Shopify em fundo.
-  if (typeof window !== "undefined" && local) return local;
+  // Devolve o produto local imediatamente para não bloquear a navegação.
+  // O ShopProvider atualiza o catálogo da Shopify em fundo e o componente
+  // prefere esses dados frescos quando disponíveis.
+  if (local) return local;
+  if (!isShopifyConfigured()) return undefined;
 
   try {
     const node = await fetchShopifyProductByHandle(handle);
     if (node) return toProduct(node);
-    return local;
+    return undefined;
   } catch (error) {
     console.warn("[shopify] produto indisponível, a usar dados locais:", error);
-    return local;
+    return undefined;
   }
 }
 

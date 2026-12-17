@@ -57,6 +57,7 @@ export const Route = createFileRoute("/produto/$productId")({
     const n = typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : NaN;
     return Number.isFinite(n) && n > 0 ? { size: n } : {};
   },
+  staleTime: 60_000,
   loader: async ({ params }) => {
     const product = await loadProduct(params.productId);
     if (!product) throw notFound();
