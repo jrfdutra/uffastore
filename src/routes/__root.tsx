@@ -79,6 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
    * Assim, o HTML do SSR e a hidratação usam exatamente as mesmas imagens,
    * eliminando o flash de fotografias antigas na página inicial.
    */
+  staleTime: 5 * 60_000,
   loader: async () => ({ catalog: await loadCatalog() }),
   head: () => ({
     meta: [
