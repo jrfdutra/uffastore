@@ -52,6 +52,10 @@ const searchSchema = z.object({
   category: z
     .enum(["promocoes", "lifestyle", "running", "limited", "personalizacao", "blackfriday"])
     .optional(),
+  sg: z.enum(["crianca", "gs", "senior"]).optional(),
+  size: z.coerce.number().optional(),
+  cor: z.enum(["white", "black", "pink", "orange", "gray"]).optional(),
+  max: z.coerce.number().optional(),
 });
 
 const groupNames: Record<Escalao, { pt: string; en: string; es: string }> = {
@@ -144,46 +148,35 @@ function Catalog() {
     navigate = Route.useNavigate(),
     search = Route.useSearch();
 
-  // Filtro principal por marca; a categoria só sobrevive em links antigos e
-  // no interruptor da campanha Black Friday.
-  const brand: Brand | "all" = search.brand ?? "all";
-  const setBrand = (value: Brand | "all") => {
-    navigate({
-      search: (old) => ({
-        ...old,
-        brand: value === "all" ? undefined : value,
-        // O modelo é específico de cada marca: ao trocar de marca, voltamos
-        // a mostrar todos os modelos da nova marca.
-        model: undefined,
-      }),
-      replace: true,
-    });
-  };
-
-  const model: string | "all" = search.model ?? "all";
-  const setModel = (value: string | "all") => {
-    navigate({
-      search: (old) => ({ ...old, model: value === "all" ? undefined : value }),
-      replace: true,
-    });
-  };
-
-  const category: Category | "all" =
+  const appliedBrand: Brand | "all" = search.brand ?? "all";
+  const appliedModel: string | "all" = search.model ?? "all";
+  const appliedCategory: Category | "all" =
     search.category === "promocoes" ? "blackfriday" : (search.category ?? "all");
-  const isBlackFriday = category === "blackfriday";
-  const setCategory = (c: Category | "all") => {
-    navigate({
-      search: (old) => ({ ...old, category: c === "all" ? undefined : c }),
-      replace: true,
-    });
-  };
+  const isBlackFriday = appliedCategory === "blackfriday";
+  const appliedQuery = search.q ?? "";
+  const appliedSizeGroup = search.sg ?? "all";
+  const appliedSize = typeof search.size === "number" && Number.isFinite(search.size) ? search.size : "all";
+  const appliedColor = (search.cor as ColorFilter | undefined) ?? "all";
 
-  const [query, setQuery] = useState(search.q ?? "");
+  const [draftBrand, setDraftBrand] = useState<Brand | "all">(appliedBrand);
+  const [draftModel, setDraftModel] = useState<string | "all">(appliedModel);
+  const [draftCategory, setDraftCategory] = useState<Category | "all">(appliedCategory);
+  const [draftQuery, setDraftQuery] = useState(appliedQuery);
+  const [draftSizeGroup, setDraftSizeGroup] = useState<"all" | "crianca" | "gs" | "senior">(appliedSizeGroup);
+  const [draftSize, setDraftSize] = useState<number | "all">(appliedSize as number | "all");
+  const [draftColor, setDraftColor] = useState<ColorFilter | "all">(appliedColor);
+
+  // Sincroniza o rascunho quando os filtros aplicados mudam (ex.: voltar atrás).
   useEffect(() => {
-    setQuery(search.q ?? "");
-  }, [search.q]);
+    setDraftBrand(appliedBrand);
+    setDraftModel(appliedModel);
+    setDraftCategory(appliedCategory);
+    setDraftQuery(appliedQuery);
+    setDraftSizeGroup(appliedSizeGroup);
+    setDraftSize(appliedSize as number | "all");
+    setDraftColor(appliedColor);
+  }, [appliedBrand, appliedModel, appliedCategory, appliedQuery, appliedSizeGroup, appliedSize, appliedColor]);
 
-  // Botão "voltar ao topo": só aparece depois de o catálogo começar a descer.
   const [showBackToTop, setShowBackToTop] = useState(false);
   useEffect(() => {
     const onScroll = () => setShowBackToTop(window.scrollY > 600);
@@ -191,49 +184,82 @@ function Catalog() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const [selectedSizeGroup, setSelectedSizeGroup] = useState<"all" | "crianca" | "gs" | "senior">(
-    "all",
-  );
-  const [size, setSize] = useState<number | "all">("all");
-  const [selectedColor, setSelectedColor] = useState<ColorFilter | "all">("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // A numeração é específica de cada marca (a Adidas usa ⅓/⅔, a Nike termina
-  // em .5), por isso a lista de tamanhos tem de vir dos produtos da marca ativa.
   const brandCatalog = useMemo(
-    () => catalog.filter((p) => p.status !== "inactive" && isProductInBrand(p, brand)),
-    [catalog, brand],
+    () => catalog.filter((p) => p.status !== "inactive" && isProductInBrand(p, appliedBrand)),
+    [catalog, appliedBrand],
   );
-  const sizeGroups = useMemo(() => buildSizeGroups(brandCatalog), [brandCatalog]);
+  const draftBrandCatalog = useMemo(
+    () => catalog.filter((p) => p.status !== "inactive" && isProductInBrand(p, draftBrand)),
+    [catalog, draftBrand],
+  );
+  const sizeGroups = useMemo(() => buildSizeGroups(draftBrandCatalog), [draftBrandCatalog]);
+  const modelOptions = useMemo(() => modelsForBrand(catalog, appliedBrand), [catalog, appliedBrand]);
+  const draftModelOptions = useMemo(() => modelsForBrand(catalog, draftBrand), [catalog, draftBrand]);
 
-  // Subcategorias de modelo dentro da marca (Air Force, Dunk, Vomero 5, ...).
-  const modelOptions = useMemo(() => modelsForBrand(catalog, brand), [catalog, brand]);
-
-  // Se o modelo deixar de existir (troca de marca ou alteração do catálogo),
-  // removemos o filtro para não ficar uma página vazia sem explicação.
   useEffect(() => {
-    if (model !== "all" && !modelOptions.some((option) => option.id === model)) {
-      navigate({ search: (old) => ({ ...old, model: undefined }), replace: true });
+    if (draftModel !== "all" && !draftModelOptions.some((option) => option.id === draftModel)) {
+      setDraftModel("all");
     }
-  }, [brand, model, modelOptions, navigate]);
+  }, [draftBrand, draftModel, draftModelOptions]);
 
-  // Ao trocar de marca ou campanha, limpa a seleção para não ficar um tamanho
-  // que já não existe no novo contexto.
   useEffect(() => {
-    setSize("all");
-    setSelectedSizeGroup("all");
-  }, [brand, category]);
+    if (draftSize !== "all") {
+      const exists = sizeGroups.some((g) =>
+        g.options.some((o) => o.value === draftSize) && (draftSizeGroup === "all" || g.key === draftSizeGroup),
+      );
+      if (!exists) setDraftSize("all");
+    }
+  }, [draftBrand, draftCategory, draftSize, draftSizeGroup, sizeGroups]);
+
   const [minPrice, setMinPrice] = useState(0);
-  // Teto do filtro de preço: acompanha o produto mais caro (ex.: Jordan 699,99 €)
-  // para que nenhum produto fique escondido por defeito.
   const priceCeiling = useMemo(
     () => Math.max(250, Math.ceil(Math.max(0, ...catalog.map((p) => p.price)) / 10) * 10),
     [catalog],
   );
-  const [maxPrice, setMaxPrice] = useState(priceCeiling);
+  const [draftMaxPrice, setDraftMaxPrice] = useState(priceCeiling);
+  const appliedMaxPrice = typeof search.max === "number" && Number.isFinite(search.max) ? search.max : priceCeiling;
   useEffect(() => {
-    setMaxPrice(priceCeiling);
-  }, [priceCeiling]);
+    setDraftMaxPrice(appliedMaxPrice);
+  }, [appliedMaxPrice, priceCeiling]);
+
+  const applyFilters = () => {
+    navigate({
+      search: () => ({
+        brand: draftBrand === "all" ? undefined : draftBrand,
+        model: draftModel === "all" ? undefined : draftModel,
+        q: draftQuery.trim() || undefined,
+        category: draftCategory === "all" ? undefined : draftCategory,
+        sg: draftSizeGroup === "all" ? undefined : draftSizeGroup,
+        size: draftSize === "all" ? undefined : draftSize,
+        cor: draftColor === "all" ? undefined : draftColor,
+        max: draftMaxPrice >= priceCeiling ? undefined : draftMaxPrice,
+      }),
+      replace: true,
+    });
+  };
+
+  const clearFilters = () => {
+    setDraftBrand("all");
+    setDraftModel("all");
+    setDraftCategory("all");
+    setDraftQuery("");
+    setDraftSizeGroup("all");
+    setDraftSize("all");
+    setDraftColor("all");
+    setDraftMaxPrice(priceCeiling);
+    navigate({ search: () => ({}), replace: true });
+  };
+
+  const brand = appliedBrand;
+  const model = appliedModel;
+  const category = appliedCategory;
+  const query = appliedQuery;
+  const selectedSizeGroup = appliedSizeGroup;
+  const size = appliedSize as number | "all";
+  const selectedColor = appliedColor;
+  const maxPrice = appliedMaxPrice;
 
   const list = useMemo(
     () =>
@@ -348,11 +374,11 @@ function Catalog() {
                 {(["all", ...BRANDS] as const).map((value) => (
                   <Button
                     key={value}
-                    variant={brand === value ? "default" : "outline"}
+                    variant={draftBrand === value ? "default" : "outline"}
                     size="sm"
                     className="justify-start rounded-none"
                     aria-pressed={brand === value}
-                    onClick={() => setBrand(value)}
+                    onClick={() => { setDraftBrand(value); setDraftModel("all"); }}
                   >
                     {value === "all" ? t.all : brandNames[value][language]}
                   </Button>
@@ -368,22 +394,22 @@ function Catalog() {
                 </legend>
                 <div className="flex flex-wrap gap-2 lg:flex-col">
                   <Button
-                    variant={model === "all" ? "default" : "outline"}
+                    variant={draftModel === "all" ? "default" : "outline"}
                     size="sm"
                     className="justify-start rounded-none"
                     aria-pressed={model === "all"}
-                    onClick={() => setModel("all")}
+                    onClick={() => setDraftModel("all")}
                   >
                     {t.all}
                   </Button>
-                  {modelOptions.map((option) => (
+                  {draftModelOptions.map((option) => (
                     <Button
                       key={option.id}
-                      variant={model === option.id ? "default" : "outline"}
+                      variant={draftModel === option.id ? "default" : "outline"}
                       size="sm"
                       className="justify-start rounded-none"
                       aria-pressed={model === option.id}
-                      onClick={() => setModel(model === option.id ? "all" : option.id)}
+                      onClick={() => setDraftModel(draftModel === option.id ? "all" : option.id)}
                     >
                       {option.label}{" "}
                       <span className="ml-1 text-[10px] opacity-60">({option.count})</span>
@@ -399,11 +425,11 @@ function Catalog() {
                 {tr(language, "Campanha", "Campaign", "Campaña")}
               </legend>
               <Button
-                variant={isBlackFriday ? "default" : "outline"}
+                variant={draftCategory === "blackfriday" ? "default" : "outline"}
                 size="sm"
                 className="w-full justify-start rounded-none"
                 aria-pressed={isBlackFriday}
-                onClick={() => setCategory(isBlackFriday ? "all" : "blackfriday")}
+                onClick={() => setDraftCategory(draftCategory === "blackfriday" ? "all" : "blackfriday")}
               >
                 {categoryNames.blackfriday[language]}
               </Button>
@@ -418,15 +444,15 @@ function Catalog() {
                 {sizeGroups.map((group) => (
                   <Button
                     key={group.key}
-                    variant={selectedSizeGroup === group.key ? "default" : "outline"}
+                    variant={draftSizeGroup === group.key ? "default" : "outline"}
                     size="sm"
                     className="justify-start rounded-none text-xs"
-                    aria-pressed={selectedSizeGroup === group.key}
+                    aria-pressed={draftSizeGroup === group.key}
                     onClick={() => {
                       // Clicar no escalão ativo volta a todos os tamanhos, sem
                       // precisar de um botão "Todos" (que gerava confusão).
-                      setSelectedSizeGroup(selectedSizeGroup === group.key ? "all" : group.key);
-                      setSize("all");
+                      setDraftSizeGroup(draftSizeGroup === group.key ? "all" : group.key);
+                      setDraftSize("all");
                     }}
                   >
                     {group.name[language]}
@@ -437,8 +463,8 @@ function Catalog() {
               {/* Tamanho específico numa lista dropdown */}
               <div className="mt-3">
                 <Select
-                  value={size === "all" ? "all" : String(size)}
-                  onValueChange={(value) => setSize(value === "all" ? "all" : Number(value))}
+                  value={draftSize === "all" ? "all" : String(draftSize)}
+                  onValueChange={(value) => setDraftSize(value === "all" ? "all" : Number(value))}
                 >
                   <SelectTrigger
                     className="h-9 w-full rounded-none border-border px-3 text-xs font-semibold"
@@ -450,9 +476,9 @@ function Catalog() {
                     <SelectItem value="all" className="rounded-none py-2 text-xs">
                       {tr(language, "Todos os tamanhos", "All sizes", "Todas las tallas")}
                     </SelectItem>
-                    {(selectedSizeGroup === "all"
+                    {(draftSizeGroup === "all"
                       ? sizeGroups.flatMap((group) => group.options)
-                      : (sizeGroups.find((g) => g.key === selectedSizeGroup)?.options ?? [])
+                      : (sizeGroups.find((g) => g.key === draftSizeGroup)?.options ?? [])
                     ).map((option) => (
                       <SelectItem
                         key={option.value}
@@ -474,10 +500,10 @@ function Catalog() {
               </legend>
               <div className="flex flex-wrap gap-2">
                 <Button
-                  variant={selectedColor === "all" ? "default" : "outline"}
+                  variant={draftColor === "all" ? "default" : "outline"}
                   size="sm"
                   className="h-8 rounded-none text-xs"
-                  onClick={() => setSelectedColor("all")}
+                  onClick={() => setDraftColor("all")}
                 >
                   {t.all}
                 </Button>
@@ -486,14 +512,14 @@ function Catalog() {
                     key={col.slug}
                     type="button"
                     title={col.name[language]}
-                    onClick={() => setSelectedColor(selectedColor === col.slug ? "all" : col.slug)}
+                    onClick={() => setDraftColor(draftColor === col.slug ? "all" : col.slug)}
                     className={`relative flex size-8 items-center justify-center border transition-all ${col.colorClass} ${
                       selectedColor === col.slug
                         ? "ring-2 ring-primary ring-offset-2"
                         : "border-border"
                     }`}
                   >
-                    {selectedColor === col.slug && (
+                    {draftColor === col.slug && (
                       <Check
                         className={`size-4 ${col.slug === "white" ? "text-black" : "text-white"}`}
                       />
@@ -508,41 +534,56 @@ function Catalog() {
               <legend className="text-xs font-bold uppercase">{t.price}</legend>
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span>{minPrice} €</span>
-                <span>{maxPrice} €</span>
+                <span>{draftMaxPrice} €</span>
               </div>
               <div className="space-y-2">
                 <label className="block text-[11px] text-muted-foreground uppercase">
-                  {tr(language, "Preço máximo:", "Max price:", "Precio máximo:")} {maxPrice} €
+                  {tr(language, "Preço máximo:", "Max price:", "Precio máximo:")} {draftMaxPrice} €
                   <input
                     type="range"
                     min="0"
                     max={priceCeiling}
                     step="5"
                     value={maxPrice}
-                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    onChange={(e) => setDraftMaxPrice(Number(e.target.value))}
                     className="mt-1 w-full accent-primary"
                   />
                 </label>
               </div>
             </fieldset>
+
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <Button type="button" className="rounded-none font-bold uppercase tracking-wider" onClick={applyFilters}>
+                {tr(language, "Buscar", "Search", "Buscar")}
+              </Button>
+              <Button type="button" variant="outline" className="rounded-none font-bold uppercase tracking-wider" onClick={clearFilters}>
+                {tr(language, "Limpar", "Clear", "Limpiar")}
+              </Button>
+            </div>
           </div>
         </aside>
 
         <div>
           {category !== "personalizacao" && (
             <div className="sticky top-16 z-30 mb-8 bg-background py-3 md:top-20">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t.search}
-                  aria-label={t.search}
-                  className="h-12 rounded-none pl-10"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  {list.length} {t.results}
-                </span>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={draftQuery}
+                    onChange={(e) => setDraftQuery(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") applyFilters(); }}
+                    placeholder={t.search}
+                    aria-label={t.search}
+                    className="h-12 rounded-none pl-10 pr-20"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    {list.length} {t.results}
+                  </span>
+                </div>
+                <Button type="button" className="h-12 rounded-none px-5 font-bold uppercase tracking-wider" onClick={applyFilters}>
+                  {tr(language, "Buscar", "Search", "Buscar")}
+                </Button>
               </div>
             </div>
           )}
