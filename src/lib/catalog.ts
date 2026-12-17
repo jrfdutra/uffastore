@@ -303,6 +303,10 @@ export async function loadProduct(handle: string): Promise<Product | undefined> 
   const local = consolidatedList.find((item) => item.id === handle);
   if (!isShopifyConfigured()) return local;
 
+  // No cliente, devolve o produto local imediatamente para não bloquear a navegação.
+  // O contexto (ShopProvider) já carrega/atualiza o catálogo da Shopify em fundo.
+  if (typeof window !== "undefined" && local) return local;
+
   try {
     const node = await fetchShopifyProductByHandle(handle);
     if (node) return toProduct(node);
