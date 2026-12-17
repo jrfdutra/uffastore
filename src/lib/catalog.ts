@@ -301,10 +301,13 @@ export function resetCatalogToDefault(): Product[] {
 export async function loadProduct(handle: string): Promise<Product | undefined> {
   const consolidatedList = getConsolidatedAsProducts();
   const local = consolidatedList.find((item) => item.id === handle);
-  // Devolve o produto local imediatamente para não bloquear a navegação.
-  // O ShopProvider atualiza o catálogo da Shopify em fundo e o componente
-  // prefere esses dados frescos quando disponíveis.
   if (local) return local;
+
+  const cached = catalogCache?.find((item) => item.id === handle);
+  if (cached) return cached;
+  // Se já temos o catálogo em memória (SSR/carregado no cliente), não voltamos
+  // a pedir à Shopify numa navegação — evita o delay ao mudar de página.
+  if (catalogCache) return undefined;
   if (!isShopifyConfigured()) return undefined;
 
   try {
@@ -362,13 +365,30 @@ function ordenarEspecial(lista: Product[]): Product[] {
  * pelo que o primeiro render (SSR) e a hidratação usam exatamente os mesmos
  * dados — sem troca de imagens depois do primeiro paint.
  */
+/** Catálogo em memória para a navegação no cliente (evita pedidos à Shopify). */
+let catalogCache: Product[] | null = null;
+
+export function cacheCatalog(products: Product[]): void {
+  catalogCache = products;
+}
+
+export function getCachedCatalog(): Product[] | null {
+  return catalogCache;
+}
+
 export async function loadCatalog(): Promise<Product[]> {
   const consolidatedList = getConsolidatedAsProducts();
-  if (!isShopifyConfigured()) return ordenarEspecial(consolidatedList);
+  if (!isShopifyConfigured()) {
+    catalogCache = ordenarEspecial(consolidatedList);
+    return catalogCache;
+  }
 
   try {
     const nodes = await fetchShopifyProducts(50);
-    if (!nodes.length) return ordenarEspecial(consolidatedList);
+    if (!nodes.length) {
+      catalogCache = ordenarEspecial(consolidatedList);
+      return catalogCache;
+    }
 
     const mapped = nodes.map(toProduct);
     const ordenados = mapped.sort((a, b) => {
@@ -379,9 +399,11 @@ export async function loadCatalog(): Promise<Product[]> {
       if (indexB === -1) return -1;
       return indexA - indexB;
     });
-    return ordenarEspecial(ordenados);
+    catalogCache = ordenarEspecial(ordenados);
+    return catalogCache;
   } catch (error) {
     console.warn("[shopify] catálogo indisponível, a usar dados locais:", error);
-    return ordenarEspecial(consolidatedList);
+    catalogCache = ordenarEspecial(consolidatedList);
+    return catalogCache;
   }
 }

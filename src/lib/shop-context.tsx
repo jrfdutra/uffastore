@@ -10,7 +10,7 @@ import {
 import { toast } from "sonner";
 import { copy, type Language, type Product } from "./shop-data";
 import { getConsolidatedAsProducts } from "./catalog-adapter";
-import { loadCatalog, resetCatalogToDefault } from "./catalog";
+import { cacheCatalog, loadCatalog, resetCatalogToDefault } from "./catalog";
 import { tr } from "./i18n";
 import { readStorage, removeStorage, writeStorage } from "./storage";
 import { sanitizeCart } from "./cart";
@@ -166,6 +166,9 @@ export function ShopProvider({
     initialCatalog?.length ? initialCatalog : getConsolidatedAsProducts(),
   );
   const hasServerCatalog = Boolean(initialCatalog?.length);
+  useEffect(() => {
+    cacheCatalog(catalog);
+  }, [catalog]);
   // Só limpamos o carrinho quando o catálogo é de confiança (SSR ou Shopify),
   // nunca com o catálogo de fallback, que tem handles diferentes.
   const [catalogReady, setCatalogReady] = useState(hasServerCatalog);
