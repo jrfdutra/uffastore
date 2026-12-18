@@ -155,14 +155,17 @@ function Catalog() {
   const isBlackFriday = appliedCategory === "blackfriday";
   const appliedQuery = search.q ?? "";
   const appliedSizeGroup = search.sg ?? "all";
-  const appliedSize = typeof search.size === "number" && Number.isFinite(search.size) ? search.size : "all";
+  const appliedSize =
+    typeof search.size === "number" && Number.isFinite(search.size) ? search.size : "all";
   const appliedColor = (search.cor as ColorFilter | undefined) ?? "all";
 
   const [draftBrand, setDraftBrand] = useState<Brand | "all">(appliedBrand);
   const [draftModel, setDraftModel] = useState<string | "all">(appliedModel);
   const [draftCategory, setDraftCategory] = useState<Category | "all">(appliedCategory);
   const [draftQuery, setDraftQuery] = useState(appliedQuery);
-  const [draftSizeGroup, setDraftSizeGroup] = useState<"all" | "crianca" | "gs" | "senior">(appliedSizeGroup);
+  const [draftSizeGroup, setDraftSizeGroup] = useState<"all" | "crianca" | "gs" | "senior">(
+    appliedSizeGroup,
+  );
   const [draftSize, setDraftSize] = useState<number | "all">(appliedSize as number | "all");
   const [draftColor, setDraftColor] = useState<ColorFilter | "all">(appliedColor);
 
@@ -175,7 +178,15 @@ function Catalog() {
     setDraftSizeGroup(appliedSizeGroup);
     setDraftSize(appliedSize as number | "all");
     setDraftColor(appliedColor);
-  }, [appliedBrand, appliedModel, appliedCategory, appliedQuery, appliedSizeGroup, appliedSize, appliedColor]);
+  }, [
+    appliedBrand,
+    appliedModel,
+    appliedCategory,
+    appliedQuery,
+    appliedSizeGroup,
+    appliedSize,
+    appliedColor,
+  ]);
 
   const [showBackToTop, setShowBackToTop] = useState(false);
   useEffect(() => {
@@ -194,9 +205,16 @@ function Catalog() {
     () => catalog.filter((p) => p.status !== "inactive" && isProductInBrand(p, draftBrand)),
     [catalog, draftBrand],
   );
+  const appliedSizeGroups = useMemo(() => buildSizeGroups(brandCatalog), [brandCatalog]);
   const sizeGroups = useMemo(() => buildSizeGroups(draftBrandCatalog), [draftBrandCatalog]);
-  const modelOptions = useMemo(() => modelsForBrand(catalog, appliedBrand), [catalog, appliedBrand]);
-  const draftModelOptions = useMemo(() => modelsForBrand(catalog, draftBrand), [catalog, draftBrand]);
+  const modelOptions = useMemo(
+    () => modelsForBrand(catalog, appliedBrand),
+    [catalog, appliedBrand],
+  );
+  const draftModelOptions = useMemo(
+    () => modelsForBrand(catalog, draftBrand),
+    [catalog, draftBrand],
+  );
 
   useEffect(() => {
     if (draftModel !== "all" && !draftModelOptions.some((option) => option.id === draftModel)) {
@@ -206,8 +224,10 @@ function Catalog() {
 
   useEffect(() => {
     if (draftSize !== "all") {
-      const exists = sizeGroups.some((g) =>
-        g.options.some((o) => o.value === draftSize) && (draftSizeGroup === "all" || g.key === draftSizeGroup),
+      const exists = sizeGroups.some(
+        (g) =>
+          g.options.some((o) => o.value === draftSize) &&
+          (draftSizeGroup === "all" || g.key === draftSizeGroup),
       );
       if (!exists) setDraftSize("all");
     }
@@ -219,7 +239,8 @@ function Catalog() {
     [catalog],
   );
   const [draftMaxPrice, setDraftMaxPrice] = useState(priceCeiling);
-  const appliedMaxPrice = typeof search.max === "number" && Number.isFinite(search.max) ? search.max : priceCeiling;
+  const appliedMaxPrice =
+    typeof search.max === "number" && Number.isFinite(search.max) ? search.max : priceCeiling;
   useEffect(() => {
     setDraftMaxPrice(appliedMaxPrice);
   }, [appliedMaxPrice, priceCeiling]);
@@ -280,12 +301,10 @@ function Catalog() {
 
           // Filtro de Agrupamento de Escalão de Tamanho
           if (selectedSizeGroup !== "all") {
-            const group = sizeGroups.find((g) => g.key === selectedSizeGroup);
+            const group = appliedSizeGroups.find((g) => g.key === selectedSizeGroup);
             if (
               group &&
-              !p.sizes.some(
-                (s) => s.stock > 0 && group.options.some((o) => o.value === s.size),
-              )
+              !p.sizes.some((s) => s.stock > 0 && group.options.some((o) => o.value === s.size))
             )
               return false;
           }
@@ -310,7 +329,7 @@ function Catalog() {
       minPrice,
       maxPrice,
       selectedSizeGroup,
-      sizeGroups,
+      appliedSizeGroups,
       size,
       selectedColor,
     ],
@@ -378,7 +397,10 @@ function Catalog() {
                     size="sm"
                     className="justify-start rounded-none"
                     aria-pressed={brand === value}
-                    onClick={() => { setDraftBrand(value); setDraftModel("all"); }}
+                    onClick={() => {
+                      setDraftBrand(value);
+                      setDraftModel("all");
+                    }}
                   >
                     {value === "all" ? t.all : brandNames[value][language]}
                   </Button>
@@ -429,7 +451,9 @@ function Catalog() {
                 size="sm"
                 className="w-full justify-start rounded-none"
                 aria-pressed={isBlackFriday}
-                onClick={() => setDraftCategory(draftCategory === "blackfriday" ? "all" : "blackfriday")}
+                onClick={() =>
+                  setDraftCategory(draftCategory === "blackfriday" ? "all" : "blackfriday")
+                }
               >
                 {categoryNames.blackfriday[language]}
               </Button>
@@ -544,7 +568,7 @@ function Catalog() {
                     min="0"
                     max={priceCeiling}
                     step="5"
-                    value={maxPrice}
+                    value={draftMaxPrice}
                     onChange={(e) => setDraftMaxPrice(Number(e.target.value))}
                     className="mt-1 w-full accent-primary"
                   />
@@ -553,10 +577,19 @@ function Catalog() {
             </fieldset>
 
             <div className="grid grid-cols-2 gap-2 pt-2">
-              <Button type="button" className="rounded-none font-bold uppercase tracking-wider" onClick={applyFilters}>
+              <Button
+                type="button"
+                className="rounded-none font-bold uppercase tracking-wider"
+                onClick={applyFilters}
+              >
                 {tr(language, "Buscar", "Search", "Buscar")}
               </Button>
-              <Button type="button" variant="outline" className="rounded-none font-bold uppercase tracking-wider" onClick={clearFilters}>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-none font-bold uppercase tracking-wider"
+                onClick={clearFilters}
+              >
                 {tr(language, "Limpar", "Clear", "Limpiar")}
               </Button>
             </div>
@@ -572,7 +605,9 @@ function Catalog() {
                   <Input
                     value={draftQuery}
                     onChange={(e) => setDraftQuery(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") applyFilters(); }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") applyFilters();
+                    }}
                     placeholder={t.search}
                     aria-label={t.search}
                     className="h-12 rounded-none pl-10 pr-20"
@@ -581,7 +616,11 @@ function Catalog() {
                     {list.length} {t.results}
                   </span>
                 </div>
-                <Button type="button" className="h-12 rounded-none px-5 font-bold uppercase tracking-wider" onClick={applyFilters}>
+                <Button
+                  type="button"
+                  className="h-12 rounded-none px-5 font-bold uppercase tracking-wider"
+                  onClick={applyFilters}
+                >
                   {tr(language, "Buscar", "Search", "Buscar")}
                 </Button>
               </div>

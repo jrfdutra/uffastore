@@ -91,7 +91,12 @@ export function ReviewsCarousel() {
             {tr(language, "Opiniões verificadas", "Verified reviews", "Opiniones verificadas")}
           </span>
           <h2 className="mt-2 font-display text-4xl uppercase tracking-wide md:text-5xl">
-            {tr(language, "O que dizem os nossos clientes", "What our customers say", "Lo que dicen nuestros clientes")}
+            {tr(
+              language,
+              "O que dizem os nossos clientes",
+              "What our customers say",
+              "Lo que dicen nuestros clientes",
+            )}
           </h2>
           <div className="mx-auto mt-3 h-1 w-16 bg-primary" />
         </div>
@@ -107,7 +112,9 @@ export function ReviewsCarousel() {
                   <div>
                     <div className="flex gap-1 text-amber-400">
                       {Array.from({ length: review.rating }).map((_, j) => (
-                        <span key={j} className="text-base">★</span>
+                        <span key={j} className="text-base">
+                          ★
+                        </span>
                       ))}
                     </div>
                     <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
@@ -115,7 +122,9 @@ export function ReviewsCarousel() {
                     </p>
                   </div>
                   <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
-                    <span className="font-display text-sm uppercase tracking-wide">{review.name}</span>
+                    <span className="font-display text-sm uppercase tracking-wide">
+                      {review.name}
+                    </span>
                     <span className="text-xs text-muted-foreground">{review.location}</span>
                   </div>
                 </div>

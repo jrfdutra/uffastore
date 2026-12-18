@@ -81,7 +81,7 @@ export const Route = createFileRoute("/produto/$productId")({
     ],
     links: [{ rel: "canonical", href: `/produto/${loaderData?.id ?? ""}` }],
   }),
-  component: ProductDetail,
+  component: ProductPage,
 });
 
 /** Ordem de apresentação dos escalões. */
@@ -90,6 +90,13 @@ const ESCALAO_ETIQUETA: Record<Escalao, { pt: string; en: string; es: string; no
   gs: { pt: "GS", en: "GS", es: "GS", nota: "35⅓–39⅓" },
   senior: { pt: "Sénior", en: "Senior", es: "Sénior", nota: "40–50" },
 };
+
+function ProductPage() {
+  const { productId } = Route.useParams();
+  // Remonta o detalhe ao trocar de produto (ex.: histórico ou pesquisa),
+  // para não herdar tamanho/cor/personalização do produto anterior.
+  return <ProductDetail key={productId} />;
+}
 
 function ProductDetail() {
   const loaderProduct = Route.useLoaderData(),
@@ -110,7 +117,7 @@ function ProductDetail() {
   const [selectedColor, setSelectedColor] = useState<string | undefined>(
     requestedSizeVariant?.color ?? selecaoInicial.cor,
   );
-  const [selectedCord, setSelectedCord] = useState<string | undefined>(undefined);
+  const [selectedCord, setSelectedCord] = useState<string | undefined>(requestedSizeVariant?.cord);
   const [personalizacao, setPersonalizacao] = useState<Personalizacao>(() =>
     selecaoInicial.corda ? { corda: selecaoInicial.corda } : {},
   );
